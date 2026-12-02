@@ -651,11 +651,11 @@ html[lang="en"] .ded li em { font-size: 21px; }
   }
 
   /* ---------- voice: bundled clips first, the browser's own voice when a clip is missing ---------- */
-  var voiceOn = true, clip = new Audio(), clipsOK = { zh: null, en: null }, claudeTts = null, sample = null;
+  var voiceOn = true, clip = new Audio(), clipsOK = { zh: null, en: null }, claudeTts = null, sample = null, claudeSave = null;
   try {
     if (window.claude && typeof window.claude.use === 'function') {
-      Promise.all([window.claude.use('tts'), window.claude.use('sample')]).then(function (g) {
-        claudeTts = g[0]; sample = g[1];
+      Promise.all([window.claude.use('tts'), window.claude.use('sample'), window.claude.use('downloads')]).then(function (g) {
+        claudeTts = g[0]; sample = g[1]; claudeSave = g[2];
         if (sample) $('score-open').hidden = false;
       }, function () {});
     }
@@ -1116,6 +1116,7 @@ html[lang="en"] .ded li em { font-size: 21px; }
     x.fillText(units.slice(0, best).join(sep), px, py); x.fillText(units.slice(best).join(sep), px, py + lh);
   }
   function download(blob, name) {
+    if (claudeSave) { claudeSave.save({ filename: name, data: blob }).catch(function () {}); return; }
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
