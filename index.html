@@ -79,6 +79,15 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--caption); outli
 /* ---------- viewfinder ---------- */
 .finder { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--cam-panel); }
 .finder video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.world { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 60%; }
+.world[hidden] { display: none; }
+.world .bg { position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.world .figure { position: absolute; bottom: 4%; left: 50%; height: 46%; aspect-ratio: 1 / 3; overflow: visible; transform-origin: 50% 100%; transition: bottom .6s cubic-bezier(.2,.8,.2,1), left .6s cubic-bezier(.2,.8,.2,1), height .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+.sim-tag { position: absolute; right: 10px; top: 10px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; border: 1px dashed #fff9; background: #0008; }
+.app:not(.sim) .sim-tag, .app:not(.sim) #comply { display: none; }
+.app.sim .shutter, .app.sim .readout { display: none; }
+.app.sim .btn-row { grid-template-columns: auto 1fr; }
+.app.sim .gauge { top: 20%; }
 .grid-lines { position: absolute; inset: 0; pointer-events: none; opacity: .22; }
 .grid-lines i { position: absolute; background: #fff; }
 .grid-lines i:nth-child(1) { left: 33.33%; top: 0; bottom: 0; width: 1px; }
@@ -229,6 +238,7 @@ html[lang="en"] .intro h1 { font-size: 27px; }
   font-weight: 900; font-size: 18px; line-height: 1.25;
 }
 .act:disabled { opacity: .55; }
+.act small { display: block; font-size: 12px; font-weight: 500; color: var(--soft); }
 .ghost { min-height: 54px; padding: 0 14px; border: 1.5px solid #fff6; border-radius: 14px; background: #000a; color: #fff; font-weight: 700; font-size: 15px; }
 
 /* ---------- report card: exam paper marked in red pen ---------- */
@@ -267,13 +277,43 @@ html[lang="en"] .sum b { font-size: 27px; }
 html[lang="en"] .bet-res { font-size: 23px; }
 .row { display: flex; gap: 8px; }
 .row .act, .row .ghost { flex: 1; width: auto; min-height: 50px; font-size: 15px; }
+/* grading an old photo: only where the page can ask Claude */
+.score-wrap h1 { font-weight: 900; font-size: 27px; line-height: 1.22; margin: 0 0 4px; }
+.score-wrap p.lead { margin: 0; color: var(--cam-soft); font-size: 14px; }
+label.pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 110px; border: 1.5px dashed #fff8; border-radius: 14px; background: var(--cam-panel); text-align: center; cursor: pointer; font-weight: 700; }
+label.pick small { font-weight: 400; color: var(--cam-soft); font-size: 12px; }
+label.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+label.pick:focus-within { outline: 3px solid var(--caption); outline-offset: 2px; }
+.preview { display: none; border-radius: 6px; overflow: hidden; background: #000; }
+.preview.on { display: block; }
+.preview img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.result { display: none; }
+.result.on { display: block; }
+.result .big { display: flex; align-items: baseline; gap: 6px; color: var(--red-pen); }
+.result .big b { font-family: var(--font-pen); font-weight: 700; font-size: 76px; line-height: 1; font-variant-numeric: tabular-nums; border-bottom: 4px double var(--red-pen); padding: 0 4px 2px; }
+.result .big span { font-family: var(--font-pen); font-weight: 700; font-size: 20px; }
+.result .verdict { font-family: var(--font-pen); font-weight: 700; font-size: 21px; line-height: 1.3; color: var(--red-pen); margin: 10px 0 4px; text-wrap: balance; }
+.result h3 { font-size: 12px; font-weight: 700; color: var(--soft); margin: 12px 0 2px; }
+.ded { list-style: none; margin: 0; padding: 0; }
+.ded li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 6px 0; border-top: 1px solid var(--paper-rule); }
+.ded li b { font-size: 14px; }
+.ded li em { font-style: normal; font-family: var(--font-pen); font-weight: 700; font-size: 17px; color: var(--red-pen); font-variant-numeric: tabular-nums; }
+.ded li small { grid-column: 1 / -1; color: var(--soft); font-size: 12px; line-height: 1.45; }
+.result p.txt { margin: 0; font-size: 14px; border-top: 1px solid var(--paper-rule); padding-top: 6px; }
+.busy { display: none; align-items: center; gap: 10px; color: var(--cam-soft); font-size: 14px; }
+.busy.on { display: flex; }
+.busy i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff4; border-top-color: var(--caption); animation: spin .8s linear infinite; }
+html[lang="en"] .result .verdict { font-size: 26px; line-height: 1.15; }
+html[lang="en"] .result .big span { font-size: 26px; }
+html[lang="en"] .ded li em { font-size: 21px; }
+.intro .ghost { width: 100%; margin-top: 8px; min-height: 46px; }
 .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cam-soft); min-height: 28px; }
 .toggle input { width: 20px; height: 20px; accent-color: var(--pass); }
 .note { font-size: 12px; color: var(--cam-soft); }
 .note:empty { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .heat { transition: none; }
+  .heat, .world, .world .bg, .world .figure { transition: none; }
   .caption.shake, .flash.go { animation: none; }
   .bang.go { animation: none; opacity: 1; }
 }
@@ -292,9 +332,56 @@ html[lang="en"] .bet-res { font-size: 23px; }
 
   <main class="finder" id="finder">
     <video id="video" playsinline muted autoplay></video>
+    <div class="world" id="world" hidden>
+          <svg class="bg" id="bg" viewBox="0 0 400 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc4e8"/><stop offset="1" stop-color="#f4dcc0"/></linearGradient>
+              <linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a98f"/><stop offset="1" stop-color="#8e7f69"/></linearGradient>
+            </defs>
+            <g id="bg-out"><rect width="400" height="700" fill="url(#sky)"/>
+            <path d="M0 330 Q80 270 170 310 T400 290 V460 H0Z" fill="#8fa7b8"/>
+            <path d="M0 370 Q120 320 230 360 T400 340 V470 H0Z" fill="#6f8b86"/>
+            <g fill="#c8432e"><circle cx="40" cy="250" r="78"/><circle cx="120" cy="200" r="70"/><circle cx="350" cy="230" r="84"/><circle cx="290" cy="180" r="56"/></g>
+            <g fill="#e2762f"><circle cx="85" cy="300" r="52"/><circle cx="330" cy="310" r="50"/><circle cx="200" cy="150" r="46"/></g>
+            <g fill="#f0a23a"><circle cx="20" cy="350" r="34"/><circle cx="385" cy="360" r="38"/><circle cx="150" cy="260" r="30"/></g>
+            <g stroke="#4a3426" stroke-width="7" stroke-linecap="round"><path d="M60 300 V430"/><path d="M340 310 V430"/></g>
+            <rect y="430" width="400" height="270" fill="url(#grd)"/>
+            <path d="M150 430 L250 430 L330 700 L70 700Z" fill="#cfc2aa" opacity=".65"/>
+            <g stroke="#5d4a3c" stroke-width="5" stroke-linecap="round"><path d="M0 420 H400"/><path d="M0 446 H400" opacity=".7"/></g>
+            <g stroke="#5d4a3c" stroke-width="4"><path d="M30 418 V462"/><path d="M110 418 V462"/><path d="M290 418 V462"/><path d="M370 418 V462"/></g>
+            <rect x="352" y="452" width="26" height="40" rx="4" fill="#3d4a52"/>
+          </g>
+            <g id="bg-in" display="none">
+              <rect width="400" height="700" fill="#7a5645"/>
+              <rect x="36" y="110" width="210" height="240" fill="url(#sky)"/>
+              <g fill="none" stroke="#3a2a22" stroke-width="9"><rect x="36" y="110" width="210" height="240"/><path d="M141 110V350M36 230H246"/></g>
+              <path d="M322 0V118" stroke="#2a1f1a" stroke-width="3"/><circle cx="322" cy="146" r="30" fill="#ffd27a"/><circle cx="322" cy="146" r="52" fill="#ffd27a" opacity=".18"/>
+              <rect x="276" y="268" width="118" height="8" fill="#3a2a22"/>
+              <g fill="#c9b08f"><rect x="288" y="238" width="14" height="30" rx="3"/><rect x="312" y="246" width="18" height="22" rx="3"/><rect x="344" y="232" width="12" height="36" rx="3"/></g>
+              <rect y="430" width="400" height="270" fill="#4f372c"/>
+            </g>
+          </svg>
+          <svg class="figure" id="figure" viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="50" cy="292" rx="30" ry="6" fill="#0003"/>
+            <path d="M38 150 L36 280 H48 L50 170 L52 280 H64 L62 150Z" fill="#2c3550"/>
+            <path d="M33 280 h17 v8 h-20 q-2 -6 3 -8Z M50 280 h17 q5 2 3 8 h-20Z" fill="#17141a"/>
+            <path d="M28 62 Q50 50 72 62 L76 156 Q50 166 24 156Z" fill="#7b4a2c"/>
+            <path d="M28 66 L16 130 L24 134 L34 84Z M72 66 L84 130 L76 134 L66 84Z" fill="#6c4026"/>
+            <rect x="44" y="44" width="12" height="16" fill="#e5b99a"/>
+            <circle cx="50" cy="30" r="19" fill="#e5b99a"/>
+            <path d="M30 32 Q28 6 50 8 Q72 6 70 32 Q72 58 66 70 L62 34 Q50 22 38 34 L34 70 Q28 58 30 32Z" fill="#231a1a"/>
+            <g id="fig-table" display="none">
+              <rect x="-190" y="176" width="480" height="160" rx="8" fill="#9a6a45"/>
+              <rect x="-190" y="176" width="480" height="11" fill="#b98359"/>
+              <ellipse cx="46" cy="208" rx="36" ry="9" fill="#f3efe8"/>
+              <rect x="104" y="184" width="17" height="24" rx="3" fill="#f3efe8"/>
+            </g>
+          </svg>
+        </div>
     <div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="heat" aria-hidden="true"></div>
     <div class="scene-tag" id="scene-tag"></div>
+    <span class="sim-tag" data-t="simTag">模擬畫面</span>
     <div class="bet-tag" id="bet-tag"></div>
     <div class="bang" id="bang" aria-live="assertive"></div>
 
@@ -317,7 +404,8 @@ html[lang="en"] .bet-res { font-size: 23px; }
       <div class="stake" id="stake-intro"></div>
       <p class="err" id="err" role="alert"></p>
       <button class="act" id="start" data-t="start">開相機，開始拍</button>
-      <small data-t="privacy">影像只在這支手機上處理，不會上傳。Voice: ElevenLabs</small>
+      <button class="ghost" id="score-open" type="button" data-t="scoreOpen" hidden>翻舊帳：幫舊照片評分</button>
+      <small id="foot"></small>
     </div>
   </main>
 
@@ -326,6 +414,7 @@ html[lang="en"] .bet-res { font-size: 23px; }
     <div class="btn-row">
       <button class="pill" id="scene-btn" type="button"></button>
       <button class="shutter" id="shutter" type="button" aria-label="手動拍"></button>
+      <button class="act" id="comply" type="button" disabled><span data-t="comply">照做</span><small data-t="complySub">代表你照做了</small></button>
       <div class="readout" id="readout"></div>
     </div>
   </footer>
@@ -361,9 +450,26 @@ html[lang="en"] .bet-res { font-size: 23px; }
     <button class="ghost" id="again" data-t="again">再拍一次</button>
     <div class="note" id="card-note" aria-live="polite"></div>
   </section>
+
+  <section class="card-wrap score-wrap" id="score-wrap">
+    <button class="pill" id="score-back" type="button" data-t="back" style="align-self:flex-start">返回</button>
+    <div><h1 data-th="scoreH">把他拍的<br>拿出來算分。</h1><p class="lead" data-t="scoreLead">選一張他幫妳拍的照片。只評拍法，不評人。</p></div>
+    <label class="pick" id="pick"><span id="pick-title">選一張照片</span><small data-t="pickNote">照片會傳給 Claude 評分</small><input type="file" id="file" accept="image/*"></label>
+    <div class="preview" id="preview"><img id="preview-img" alt=""></div>
+    <button class="act" id="grade" type="button" disabled data-t="grade">開始評分</button>
+    <div class="busy" id="busy"><i></i><span data-t="busy">她正在看這張照片⋯⋯</span></div>
+    <div class="note" id="score-note" aria-live="polite"></div>
+    <div class="result card" id="result">
+      <header class="paper-head"><div><h2 data-t="resTitle">拍照分數</h2><span class="subject" id="r-judged"></span></div><span class="mark" data-th="brand">Boyfriend Camera<br>男友相機</span></header>
+      <div class="big"><b id="r-score">0</b><span data-t="pts">分</span></div>
+      <p class="verdict" id="r-verdict"></p>
+      <h3 id="r-ded-h">扣分</h3><ul class="ded" id="r-ded"></ul>
+      <h3 data-t="right">做對的地方</h3><p class="txt" id="r-praise"></p>
+      <h3 data-t="next">下次這樣拍</h3><p class="txt" id="r-tip"></p>
+    </div>
+  </section>
 </div>
 
-<script src="vendor/pose/pose.js"></script>
 <script>
 (function () {
   'use strict';
@@ -374,6 +480,13 @@ html[lang="en"] .bet-res { font-size: 23px; }
   var lang = (navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
   var STR = {
     zh: {
+      simTag: '模擬畫面', simStart: '開始拍（模擬）', comply: '照做', complySub: '代表你照做了', back: '返回',
+      simNote: '這裡是模擬畫面，因為 Claude 裡的頁面不能開相機；下面的按鈕代表你照做了。Voice: ElevenLabs。真相機版：sinotai.github.io/boyfriend-camera',
+      scoreOpen: '翻舊帳：幫舊照片評分', scoreH: '把他拍的<br>拿出來算分。', scoreLead: '選一張他幫妳拍的照片。只評拍法，不評人。',
+      pick: '選一張照片', pickAgain: '換一張照片', pickNote: '照片會傳給 Claude 評分', previewAlt: '妳選的照片', grade: '開始評分', busy: '她正在看這張照片⋯⋯',
+      resTitle: '拍照分數', pts: '分', judged: '判定為：', ded: '扣分', dedNone: '扣分：沒有', right: '做對的地方', next: '下次這樣拍', none: '沒有', cantGrade: '這張沒辦法評分。',
+      errGrant: '你沒有允許這個頁面使用 Claude，所以沒辦法評分。', errRate: '用量到上限了，等一下再試。', errImages: '這個檢視環境不支援傳照片給 Claude。', errOther: '評分沒有成功，換一張照片或稍後再試一次。',
+      promptLang: '全部使用繁體中文。',
       shotK: '拍法', shotAuto: '自動選', swap: '換一種', rage: '怒氣', passed: '過關',
       introH: '你是男友。<br>她已經站好了。',
       introP: '把鏡頭對著她。你怎麼框，她就用那種拍法的標準糾正你，一次一句；全部到位就自動拍。',
@@ -399,6 +512,13 @@ html[lang="en"] .bet-res { font-size: 23px; }
       shared: '已經交給系統的分享選單。', downloaded: '這個瀏覽器不能直接分享，已改成下載圖片。', saved: '照片已下載。iPhone 上請在開啟的圖片長按，選「加入照片」。'
     },
     en: {
+      simTag: 'Simulated', simStart: 'Start (simulated)', comply: 'Do it', complySub: 'Tap when you have done it', back: 'Back',
+      simNote: "This is a simulated viewfinder, because pages inside Claude can't open the camera. The button below means you did what she said. Voice: ElevenLabs. Real-camera build: sinotai.github.io/boyfriend-camera",
+      scoreOpen: 'Grade an old photo', scoreH: "Pull up his photos.<br>Let's grade them.", scoreLead: 'Pick a photo he took of you. It grades the shooting, never you.',
+      pick: 'Choose a photo', pickAgain: 'Choose another photo', pickNote: 'The photo is sent to Claude for grading', previewAlt: 'The photo you chose', grade: 'Grade it', busy: "She's looking at it\u2026",
+      resTitle: 'Photo score', pts: '/100', judged: 'Judged as: ', ded: 'Points off', dedNone: 'Points off: none', right: 'What he got right', next: 'Next time', none: 'Nothing', cantGrade: "Can't grade this one.",
+      errGrant: "You didn't allow this page to use Claude, so it can't grade.", errRate: 'Usage limit reached. Try again in a bit.', errImages: "This view can't send photos to Claude.", errOther: "Grading didn't work. Try another photo, or try again later.",
+      promptLang: 'Write every text value in natural American English, in the voice of an annoyed but fair girlfriend. English length limits: scene up to 3 words, shot up to 4 words, item up to 5 words, line up to 12 words.',
       shotK: 'Shot', shotAuto: 'Auto', swap: 'Switch', rage: 'Rage', passed: 'Passed',
       introH: "You're the boyfriend.<br>She's already posing.",
       introP: 'Point the camera at her. However you frame it, she corrects you by the rules of that kind of shot, one line at a time. When everything is right, it shoots by itself.',
@@ -531,12 +651,20 @@ html[lang="en"] .bet-res { font-size: 23px; }
   }
 
   /* ---------- voice: bundled clips first, the browser's own voice when a clip is missing ---------- */
-  var voiceOn = true, clip = new Audio(), clipsOK = { zh: null, en: null };
+  var voiceOn = true, clip = new Audio(), clipsOK = { zh: null, en: null }, claudeTts = null, sample = null;
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      Promise.all([window.claude.use('tts'), window.claude.use('sample')]).then(function (g) {
+        claudeTts = g[0]; sample = g[1];
+        if (sample) $('score-open').hidden = false;
+      }, function () {});
+    }
+  } catch (e) {}
   clip.preload = 'auto';
   function probeClips(l) {
     if (clipsOK[l] !== null) return;
     clipsOK[l] = false;
-    fetch('audio/' + l + '/ok.mp3', { method: 'HEAD' }).then(function (r) { clipsOK[l] = r.ok; }).catch(function () { clipsOK[l] = false; });
+    fetch('audio/' + l + '/ok.mp3').then(function (r) { clipsOK[l] = r.ok; }).catch(function () { clipsOK[l] = false; });
   }
   function browserVoice(text, tier) {
     try {
@@ -554,6 +682,8 @@ html[lang="en"] .bet-res { font-size: 23px; }
       clip.src = 'audio/' + lang + '/' + key + '.mp3';
       var p = clip.play();
       if (p && p.catch) p.catch(function () {});
+    } else if (claudeTts) {
+      try { var q = claudeTts.speak(text, { language: lang === 'en' ? 'en-US' : 'zh-TW', rate: 1 + tier * 0.12 }); if (q && q.catch) q.catch(function () {}); } catch (e) {}
     } else { browserVoice(text, tier); }
   }
   function unlockAudio() {
@@ -623,6 +753,7 @@ html[lang="en"] .bet-res { font-size: 23px; }
     RULES.forEach(function () { dots.appendChild(document.createElement('i')); });
     stable = RULES.map(function () { return false; }); flipAt = RULES.map(function () { return 0; });
     current = -1;
+    if (SIM) { if (mode === 'idle' || mode === 'card') simFrame(); else simRender(); }
     paintStatic();
   }
   function paintStatic() {
@@ -698,6 +829,8 @@ html[lang="en"] .bet-res { font-size: 23px; }
       } else if (now - holdAt >= HOLD_MS) { capture(false); return; }
     } else {
       if (mode === 'holding') { mode = 'coaching'; $('hold').classList.remove('on'); }
+      /* he has just fixed it and the reading is settling: say nothing new until it is confirmed either way */
+      if (first === current && RULES[first].test(m)) { paintHud(); return; }
       var alt = !!(RULES[first].alt && RULES[first].altWhen(m));
       if (first !== current || alt !== currentAlt) {
         if (current >= 0 && first !== current && stable[current]) anger = Math.max(0, anger - 1);
@@ -712,6 +845,85 @@ html[lang="en"] .bet-res { font-size: 23px; }
       }
     }
     paintHud();
+  }
+
+
+  /* ---------- simulation: where the page cannot open a camera (inside Claude), the scene is drawn and a button stands in for him moving ---------- */
+  var SIM = /[?&]sim=1/.test(location.search) || !!(window.claude && typeof window.claude.use === 'function') || window.self !== window.top;
+  var cam = { tilt: 0, pitch: 0, gap: 0.04, size: 0.46, cx: 0 }, simTimer = null, simTurn = 0;
+  var SIM_START = {
+    full: { tilt: -7, pitch: 28, gap: 0.20, size: 0.26, cx: 0.24 },
+    three: { tilt: 6, pitch: 22, gap: -0.372, size: 0.9, cx: 0.03 },
+    half: { tilt: 5, pitch: 20, gap: -1.18, size: 2.2, cx: 0 },
+    table: { tilt: -6, pitch: 0, gap: -0.10, size: 0.8, cx: 0 }
+  };
+  var SIM_FIX = {
+    level: function (c) { c.tilt = 0; }, low: function (c) { c.pitch = 0; }, eye: function (c) { c.pitch = 0; },
+    whole: function (c) { c.size = 0.46; c.gap = 0.04; }, feet: function (c) { c.gap = 0.04; }, size: function (c) { c.size = 0.46; },
+    center: function (c) { c.cx = 0; }, three: function (c) { c.size = 0.8; c.gap = -0.26; },
+    sky: function (c) { c.gap = 1 - c.size - 0.3; }, head: function (c) { c.gap = 0.86 - c.size; },
+    far: function (c) { c.size = 1.3; c.gap = -0.75; }, table: function (c) { c.gap = -0.45; }, side: function (c) { c.cx = 0.12; }
+  };
+  function simMeasure() {
+    var hw = finder.clientHeight / Math.max(1, finder.clientWidth), seated = scene === 'restaurant';
+    var top = 1 - (cam.gap + cam.size);
+    m.person = true; m.hasSensor = true; m.roll = cam.tilt; m.pitch = cam.pitch;
+    m.headTop = top; m.feetY = 1 - cam.gap; m.feet = !seated && m.feetY < 1 && m.feetY > 0;
+    m.knees = !seated && (1 - (cam.gap + cam.size * 0.27)) < 0.98;
+    m.hipY = 1 - (cam.gap + cam.size * 0.48); m.hips = m.hipY < 1.02;
+    m.shoulderY = top + cam.size * 0.2; m.shoulderW = 0.147 * cam.size * hw; m.cx = cam.cx;
+  }
+  function simRender() {
+    var seated = scene === 'restaurant';
+    $('bg-out').setAttribute('display', seated ? 'none' : 'inline'); $('bg-in').setAttribute('display', seated ? 'inline' : 'none');
+    $('fig-table').setAttribute('display', seated ? 'inline' : 'none');
+    $('world').style.transform = 'rotate(' + cam.tilt + 'deg)';
+    var zoom = 0.86 + Math.min(cam.size, 1.2) * 0.75, tx = -cam.cx * 34, ty = (0.04 - Math.max(cam.gap, -0.4)) * 46 + cam.pitch / 6;
+    $('bg').style.transform = 'translate(' + tx + '%,' + ty + '%) scale(' + zoom + ')';
+    var fig = $('figure');
+    fig.style.height = (cam.size * 100) + '%'; fig.style.bottom = (cam.gap * 100) + '%'; fig.style.left = (50 + cam.cx * 100) + '%';
+    fig.style.transform = 'translateX(-50%) perspective(380px) rotateX(' + (-0.8 * cam.pitch) + 'deg)';
+  }
+  function simFrame() {
+    /* each new shot starts from a different bad framing, so the automatic choice of shot has something to choose from */
+    var keys = RECIPES.filter(function (r) { return r.scene === scene; }).map(function (r) { return r.key; });
+    var key = autoPick ? keys[simTurn % keys.length] : RECIPES[recipeIndex].key, st = SIM_START[key];
+    cam = { tilt: st.tilt, pitch: st.pitch, gap: st.gap, size: st.size, cx: st.cx };
+    simRender();
+  }
+  function simBegin() {
+    simFrame();
+    if (simTimer) clearInterval(simTimer);
+    simTimer = setInterval(function () {
+      if (mode !== 'coaching' && mode !== 'holding') return;
+      simMeasure(); tick(performance.now());
+      $('comply').disabled = !(mode === 'coaching' && current >= 0);
+    }, 100);
+  }
+  function simSnapshot(done) {
+    var bw = finder.clientWidth, bh = finder.clientHeight, W = 720, H = Math.round(720 * bh / bw);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+    var load = function (el, w, h) {
+      return new Promise(function (res) {
+        var c = el.cloneNode(true); c.setAttribute('width', w); c.setAttribute('height', h); c.removeAttribute('class'); c.removeAttribute('style');
+        var img = new Image(); img.onload = function () { res(img); }; img.onerror = function () { res(null); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+      });
+    };
+    var zoom = 0.86 + Math.min(cam.size, 1.2) * 0.75, tx = -cam.cx * 0.34, ty = ((0.04 - Math.max(cam.gap, -0.4)) * 46 + cam.pitch / 6) / 100;
+    var rw = 1.4 * W * zoom, rh = 1.4 * H * zoom;
+    var seated = scene === 'restaurant';
+    var figLoad = seated ? (function () { var f = $('figure').cloneNode(true); f.setAttribute('viewBox', '-190 0 480 340'); return load(f, 480, 340); })() : load($('figure'), 100, 300);
+    Promise.all([load($('bg'), Math.round(rw), Math.round(rh)), figLoad]).then(function (im) {
+      x.fillStyle = '#222'; x.fillRect(0, 0, W, H);
+      x.translate(W / 2, H * 0.6); x.rotate(cam.tilt * Math.PI / 180); x.translate(-W / 2, -H * 0.6);
+      if (im[0]) x.drawImage(im[0], W / 2 + tx * 1.4 * W - rw / 2, H / 2 + ty * 1.4 * H - rh / 2, rw, rh);
+      var fh = cam.size * H, fw = fh / 3;
+      var fx = (0.5 + cam.cx) * W - fw / 2, fy = H - cam.gap * H - fh, u = fw / 100;
+      if (im[1] && seated) x.drawImage(im[1], fx - 190 * u, fy, 480 * u, 340 * u);
+      else if (im[1]) x.drawImage(im[1], fx, fy, fw, fh);
+      cv.toBlob(done, 'image/jpeg', 0.9);
+    });
   }
 
   /* ---------- camera + pose loop ---------- */
@@ -744,22 +956,24 @@ html[lang="en"] .bet-res { font-size: 23px; }
 
   var photoBlob = null, photoUrl = null, lastSecs = 0;
   function capture(byHand) {
-    var c = crop(), cv = document.createElement('canvas');
-    cv.width = Math.round(c.w); cv.height = Math.round(c.h);
-    cv.getContext('2d').drawImage(video, c.x, c.y, c.w, c.h, 0, 0, cv.width, cv.height);
     manual = byHand;
     mode = 'shot';
     $('hold').classList.remove('on');
     var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
     lastSecs = Math.max(1, Math.round((performance.now() - t0) / 1000));
     if (!byHand) say('done', function () { return T('doneLine'); }, 0, true);
-    cv.toBlob(function (b) {
+    var finish = function (b) {
       photoBlob = b;
       if (photoUrl) URL.revokeObjectURL(photoUrl);
-      photoUrl = URL.createObjectURL(b);
-      $('card-img').src = photoUrl;
+      photoUrl = b ? URL.createObjectURL(b) : null;
+      if (photoUrl) $('card-img').src = photoUrl;
       setTimeout(showCard, byHand ? 350 : 1300);
-    }, 'image/jpeg', 0.92);
+    };
+    if (SIM) { simSnapshot(finish); return; }
+    var c = crop(), cv = document.createElement('canvas');
+    cv.width = Math.round(c.w); cv.height = Math.round(c.h);
+    cv.getContext('2d').drawImage(video, c.x, c.y, c.w, c.h, 0, 0, cv.width, cv.height);
+    cv.toBlob(finish, 'image/jpeg', 0.92);
   }
 
   /* ---------- report card ---------- */
@@ -924,6 +1138,81 @@ html[lang="en"] .bet-res { font-size: 23px; }
   });
   $('with-photo').addEventListener('change', function () { $('card-shot').classList.toggle('off', !this.checked); prepareCard(); });
 
+
+  /* ---------- grading an old photo (needs the page to be able to ask Claude) ---------- */
+  var chosen = null, previewUrl = null, grading = false, dedCount = -1;
+  function refreshGrade() { $('grade').disabled = !sample || !chosen || grading; }
+  $('score-open').addEventListener('click', function () { $('score-wrap').classList.add('on'); });
+  $('score-back').addEventListener('click', function () { $('score-wrap').classList.remove('on'); });
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    chosen = f;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(f);
+    $('preview-img').src = previewUrl; $('preview').classList.add('on');
+    $('pick-title').textContent = T('pickAgain'); $('result').classList.remove('on');
+    refreshGrade();
+  });
+  function shrink(file) {
+    return createImageBitmap(file).then(function (bmp) {
+      var k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (res, rej) { c.toBlob(function (b) { if (b) res(b); else rej(new Error('no blob')); }, 'image/jpeg', 0.85); });
+    });
+  }
+  var PROMPT = [
+    '你是「男友相機」的評分員，角色是一個有點生氣但講理的女友，在幫男友拍的照片打分。',
+    '只評「拍照的人的技術」，絕對不要評論照片中任何人的長相、身材、體型、表情、年齡、穿著或吸引力，也不要猜測照片中的人是誰。',
+    '第一步：判斷場景（例如景點、水岸、山景、樹林、咖啡廳、餐廳、海邊、夕陽、夜間街頭、室內窗邊）和這張照片採用的拍法（例如全身低角度、七分身留白、半身、俯拍坐姿、長焦半身、背影看景、回眸、剪影、特寫）。',
+    '第二步：用「那種拍法」的標準評分，不要用同一套標準套所有照片。刻意的風格選擇不扣分，例如：背影或剪影時臉暗、咖啡廳坐姿從上往下拍、七分身把人放在一側並留大片天空、夜間閃光刻意傾斜、長焦讓背景模糊。',
+    '各拍法常見的失誤：全身照從上往下拍把腿拍短、腳下留一大片地面、切到腳；七分身或半身切在膝蓋、腳踝、手腕等關節上；咖啡廳坐姿桌面太少或太多、頭頂沒有留白；背影照人被雜物擋住或地平線歪斜；夜景人臉全黑而且看不出是刻意的。',
+    '所有拍法共通的失誤：身體切在關節上、廣角貼近造成變形、失焦或手震、路人或雜物搶走注意力、不是刻意的歪斜、主體太小看不出重點。',
+    '從 100 分開始扣：嚴重失誤每項扣 15 到 20，中等扣 8 到 12，輕微扣 3 到 5。沒有失誤就不扣。總分最低 5 分。',
+    '如果照片裡沒有人，或這不是一張照片，has_person 設為 false，score 設為 null，deductions 為空陣列，並在 line 說明原因。',
+    '只輸出一個 JSON 物件，不要其他文字，格式如下：',
+    '{"has_person": true, "scene": "場景，6字內", "shot": "拍法，8字內", "score": 0到100的整數, "deductions": [{"item": "扣分項目，10字內", "points": 正整數, "why": "一句話說明這張照片哪裡看得出來"}], "praise": "一句話說拍對的地方，沒有就寫沒有", "line": "生氣女友語氣的總評，25字內，只講拍法", "tip": "一句具體的下次怎麼拍，要符合這種拍法"}',
+    '輸出語言依最後一行的指示。'
+  ].join('\n');
+  function showScore(res) {
+    var ok = res && res.has_person !== false && typeof res.score === 'number';
+    $('r-score').textContent = ok ? String(Math.max(0, Math.min(100, Math.round(res.score)))) : '—';
+    $('r-judged').textContent = (ok && (res.scene || res.shot)) ? (T('judged') + String(res.scene || '') + (res.scene && res.shot ? ' ／ ' : '') + String(res.shot || '')) : '';
+    $('r-verdict').textContent = (res && res.line) ? String(res.line) : (ok ? '' : T('cantGrade'));
+    var ul = $('r-ded'); ul.textContent = '';
+    var list = (res && Array.isArray(res.deductions)) ? res.deductions : [];
+    dedCount = list.length;
+    $('r-ded-h').textContent = list.length ? T('ded') : T('dedNone');
+    list.forEach(function (d) {
+      var li = document.createElement('li');
+      var b = document.createElement('b'); b.textContent = String(d.item || '');
+      var em = document.createElement('em'); em.textContent = '−' + String(Math.abs(Number(d.points) || 0));
+      var sm = document.createElement('small'); sm.textContent = String(d.why || '');
+      li.appendChild(b); li.appendChild(em); li.appendChild(sm); ul.appendChild(li);
+    });
+    $('r-praise').textContent = (res && res.praise) ? String(res.praise) : T('none');
+    $('r-tip').textContent = (res && res.tip) ? String(res.tip) : '';
+    $('result').classList.add('on');
+  }
+  $('grade').addEventListener('click', function () {
+    if (!sample || !chosen || grading) return;
+    grading = true; refreshGrade();
+    $('busy').classList.add('on'); $('result').classList.remove('on'); $('score-note').textContent = '';
+    Promise.resolve().then(function () { return sample.limits ? sample.limits().catch(function () { return null; }) : null; }).then(function (lim) {
+      if (lim && lim.images === false) throw { code: 'no_images' };
+      return shrink(chosen);
+    }).then(function (blob) {
+      return sample.json(PROMPT + '\n' + T('promptLang'), { images: [blob], modelTier: 'default', cache: false });
+    }).then(function (out) {
+      if (typeof out === 'string') out = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
+      showScore(out);
+    }).catch(function (err) {
+      var code = err && err.code;
+      $('score-note').textContent = code === 'not_granted' ? T('errGrant') : (code === 'rate_limited' ? T('errRate') : (code === 'no_images' ? T('errImages') : T('errOther')));
+    }).then(function () { grading = false; $('busy').classList.remove('on'); refreshGrade(); });
+  });
+
   /* ---------- start / restart ---------- */
   function begin() {
     anger = 0; maxAnger = 0; fixes = 0; counts = {}; current = -1; currentAlt = false; manual = false;
@@ -935,14 +1224,28 @@ html[lang="en"] .bet-res { font-size: 23px; }
     $('line').textContent = ''; $('who').textContent = '';
     mode = 'coaching';
     app.setAttribute('data-mode', 'on');
+    if (SIM) { simTurn += 1; simBegin(); }
     paintStatic(); paintHud();
   }
+  function loadPose() {
+    return new Promise(function (res, rej) {
+      if (window.Pose) { res(); return; }
+      var sc = document.createElement('script'); sc.src = 'vendor/pose/pose.js'; sc.onload = function () { res(); }; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  $('comply').addEventListener('click', function () {
+    if (!SIM || mode !== 'coaching' || current < 0) return;
+    var fix = SIM_FIX[RULES[current].id];
+    if (fix) { fix(cam); simRender(); $('comply').disabled = true; }
+  });
   var starting = false;
   $('start').addEventListener('click', function () {
     if (starting) return;
     starting = true;
     var btn = $('start'); btn.disabled = true; btn.textContent = T('loading'); $('err').textContent = '';
     unlockAudio();
+    if (SIM) { $('intro').style.display = 'none'; starting = false; begin(); return; }
     /* iPhone only hands out motion data after a tap, and only asks once */
     try {
       if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -954,7 +1257,7 @@ html[lang="en"] .bet-res { font-size: 23px; }
     navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } }).then(function (stream) {
       video.srcObject = stream;
       return video.play().catch(function () {});
-    }).then(function () {
+    }).then(loadPose).then(function () {
       if (!pose) {
         var p = new Pose({ locateFile: function (f) { return 'vendor/pose/' + f; } });
         p.setOptions({ modelComplexity: 0, smoothLandmarks: true, enableSegmentation: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
@@ -998,6 +1301,11 @@ html[lang="en"] .bet-res { font-size: 23px; }
     for (i = 0; i < nodes.length; i++) nodes[i].innerHTML = T(nodes[i].getAttribute('data-th'));
     probeClips(lang);
     renderStakes();
+    $('foot').textContent = T(SIM ? 'simNote' : 'privacy');
+    if (SIM && !starting && mode === 'idle') $('start').textContent = T('simStart');
+    $('preview-img').alt = T('previewAlt');
+    $('pick-title').textContent = chosen ? T('pickAgain') : T('pick');
+    $('r-ded-h').textContent = dedCount === 0 ? T('dedNone') : T('ded');
     paintStatic();
     if (lastCap && mode !== 'idle') say(lastCap.key, lastCap.get, lastCap.tier, lastCap.calm, true);
     if (mode === 'card') { fillCard(); prepareCard(); }
@@ -1005,11 +1313,12 @@ html[lang="en"] .bet-res { font-size: 23px; }
   }
   $('lang').addEventListener('click', function () { lang = lang === 'en' ? 'zh' : 'en'; applyLang(); });
 
+  if (SIM) { app.classList.add('sim'); $('world').hidden = false; video.style.display = 'none'; }
   useRecipe(0);
   applyLang();
 
   /* test hook: lets a page script read the live state without touching the UI */
-  window.__bfcam = { bet: function () { return { text: stakeText(), lost: betLost, auto: autoPick, key: RECIPES[recipeIndex].key }; }, lines: function () {
+  window.__bfcam = { sim: SIM, bet: function () { return { text: stakeText(), lost: betLost, auto: autoPick, key: RECIPES[recipeIndex].key }; }, lines: function () {
       var out = [], seen = {};
       Object.keys(R).forEach(function (k) { var r = R[k]; if (seen[r.id]) return; seen[r.id] = 1; out.push({ id: r.id, zh: r.lines, en: r.en.lines }); });
       out.push({ id: 'moments', keys: ['nobody', 'ok', 'done'], zh: [STR.zh.nobodyLine, STR.zh.okLine, STR.zh.doneLine], en: [STR.en.nobodyLine, STR.en.okLine, STR.en.doneLine] });
