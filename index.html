@@ -477,8 +477,8 @@ html[lang="en"] .bet-res { font-size: 23px; }
   R.rside = { id: 'side', short: R.side.short, test: function (m) { var a = Math.abs(m.cx); return a >= 0.04 && a <= 0.30; }, lines: R.side.lines, en: R.side.en };
   var RECIPES = [
     { key: 'full', scene: 'scenery', name: '全身低角度', nameEn: 'Low-angle full body', rules: [R.level, R.low, R.whole, R.feet, R.size, R.center] },
-    { key: 'three', scene: 'scenery', name: '七分身留白', nameEn: 'Off-center 3/4', rules: [R.level, R.eye, R.three, R.side, R.sky] },
-    { key: 'half', scene: 'scenery', name: '半身留白', nameEn: 'Off-center half body', rules: [R.level, R.eye, R.head, R.side] },
+    { key: 'three', scene: 'scenery', name: '七分身留白', nameEn: 'Off-center 3/4', rules: [R.level, R.eye, R.three, R.sky] },
+    { key: 'half', scene: 'scenery', name: '半身留白', nameEn: 'Off-center half body', rules: [R.level, R.eye, R.head] },
     { key: 'table', scene: 'restaurant', name: '對桌半身', nameEn: 'Across the table', rules: [R.level, R.far, R.head, R.table, R.rside] }
   ];
   var recipeIndex = 0, RULES = RECIPES[0].rules, scene = 'scenery';
