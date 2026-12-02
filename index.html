@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>男友相機 Boyfriend Camera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the whole screen is a black camera. The loud layer is variety-show captions and an upright rage gauge over the live picture; the report card is exam paper marked in red pen. One theme by choice. */
+:root {
+  color-scheme: dark;
+  --ink: #17131c;
+  --soft: #5f5a6b;
+  --paper: #ffffff;
+  --paper-rule: #c9d6ea;
+  --red-pen: #dc1432;
+  --rage: #ff2e63;
+  --caption: #ffe500;
+  --pass: #12a86b;
+  --cam: #000000;
+  --cam-panel: #1d1b22;
+  --cam-soft: #c2bdcc;
+  --font-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-pen: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+}
+html[lang="en"] { --font-pen: "Caveat", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--cam);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--caption); outline-offset: 2px; }
+
+.app {
+  position: relative;
+  height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+/* ---------- top bar ---------- */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; }
+.top-r { display: flex; gap: 6px; flex: none; }
+.top .chip { flex: 0 1 auto; overflow: hidden; }
+.chip {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 40px; min-width: 0;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: var(--cam-panel);
+  border: 1.5px solid #fff6;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.chip .k { color: var(--cam-soft); font-weight: 500; }
+.chip b { font-weight: 900; overflow: hidden; text-overflow: ellipsis; }
+.chip .swap { background: #fff; color: var(--ink); font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.pill {
+  min-height: 40px; padding: 0 12px;
+  border: 1.5px solid #fff6; border-radius: 999px;
+  background: var(--cam-panel);
+  font-weight: 700; font-size: 13px; white-space: nowrap;
+}
+.pill[aria-pressed="false"] { color: var(--cam-soft); border-color: #fff3; }
+
+/* ---------- viewfinder ---------- */
+.finder { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--cam-panel); }
+.finder video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.grid-lines { position: absolute; inset: 0; pointer-events: none; opacity: .22; }
+.grid-lines i { position: absolute; background: #fff; }
+.grid-lines i:nth-child(1) { left: 33.33%; top: 0; bottom: 0; width: 1px; }
+.grid-lines i:nth-child(2) { left: 66.66%; top: 0; bottom: 0; width: 1px; }
+.grid-lines i:nth-child(3) { top: 33.33%; left: 0; right: 0; height: 1px; }
+.grid-lines i:nth-child(4) { top: 66.66%; left: 0; right: 0; height: 1px; }
+.heat {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, #0000 48%, var(--rage) 135%);
+  box-shadow: inset 0 0 0 calc(var(--anger, 0) * 1px) var(--rage);
+  opacity: calc(var(--anger, 0) * .2);
+  transition: opacity .3s;
+}
+.scene-tag {
+  position: absolute; left: 10px; top: 10px;
+  font-size: 12px; font-weight: 700;
+  padding: 3px 9px; border-radius: 4px;
+  background: #000a; border: 1px solid #fff5;
+}
+.gauge {
+  position: absolute; right: 10px; top: 14%;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  filter: drop-shadow(0 2px 0 #000);
+}
+.gauge .bars { display: flex; flex-direction: column-reverse; gap: 4px; padding: 4px; background: #000a; border: 1.5px solid #fff6; border-radius: 10px; }
+.gauge .bars i { display: block; width: 16px; height: 22px; border-radius: 4px; background: #fff3; transition: background .2s; }
+.gauge .bars i.on:nth-child(1) { background: #ffe500; }
+.gauge .bars i.on:nth-child(2) { background: #ffb800; }
+.gauge .bars i.on:nth-child(3) { background: #ff7a3d; }
+.gauge .bars i.on:nth-child(4) { background: #ff2e63; }
+.gauge .bars i.on:nth-child(5) { background: #e0002a; }
+.gauge .n { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.gauge .n b { font-size: 22px; font-weight: 900; }
+.gauge .l { font-size: 12px; font-weight: 900; line-height: 1; }
+
+.caption { position: absolute; left: 0; right: 0; bottom: 18px; padding: 0 40px 0 14px; text-align: center; pointer-events: none; }
+.caption .who {
+  display: inline-block;
+  font-size: 12px; font-weight: 900;
+  padding: 2px 9px; border-radius: 4px;
+  background: #fff; color: var(--ink);
+  border: 2px solid #000;
+  transform: rotate(-3deg);
+  margin-bottom: 8px;
+}
+.caption.t1 .who { background: var(--caption); }
+.caption.t2 .who { background: var(--rage); color: #fff; }
+.caption .who.calm { background: var(--pass); color: #fff; }
+.caption .line {
+  font-weight: 900;
+  font-size: clamp(24px, 6.8vw, 31px);
+  line-height: 1.22;
+  letter-spacing: .02em;
+  color: #fff;
+  text-wrap: balance;
+  -webkit-text-stroke: 6px #000;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 3px 0 #000);
+}
+.caption.t1 .line { color: var(--caption); }
+.caption.t2 .line { -webkit-text-stroke-color: var(--rage); font-size: clamp(27px, 7.6vw, 35px); transform: rotate(-2deg); }
+.caption.ok .line { color: #b9ffd9; }
+html[lang="en"] .caption .line { font-size: clamp(21px, 5.8vw, 26px); letter-spacing: 0; }
+html[lang="en"] .caption.t2 .line { font-size: clamp(23px, 6.4vw, 29px); }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-1deg); } 40% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+.caption.shake { animation: shake .4s; }
+
+.hold { position: absolute; left: 50%; top: 42%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 4px solid #fff3; display: none; }
+.hold.on { display: block; }
+.hold::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 4px solid var(--pass); border-right-color: transparent; border-bottom-color: transparent; animation: spin 1s linear; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.flash.go { animation: flash .45s ease-out; }
+@keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+
+/* ---------- bottom bar ---------- */
+.bottom { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.prog-row { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; }
+.prog { flex: 1; display: flex; gap: 4px; }
+.prog i { flex: 1; height: 6px; border-radius: 3px; background: #fff4; }
+.prog i.pass { background: var(--pass); }
+.prog i.now { background: var(--caption); }
+.prog-row b { font-variant-numeric: tabular-nums; font-weight: 900; }
+.btn-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.btn-row .pill { justify-self: start; }
+.shutter { width: 64px; height: 64px; border-radius: 50%; border: 4px solid #fff; background: transparent; padding: 0; position: relative; }
+.shutter::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #fff; }
+.shutter:disabled { opacity: .4; }
+.readout { justify-self: end; font-size: 12px; color: var(--cam-soft); font-variant-numeric: tabular-nums; text-align: right; line-height: 1.35; }
+
+/* before the shoot starts, the coaching layer stays out of the way */
+.app[data-mode="idle"] .caption, .app[data-mode="idle"] .gauge, .app[data-mode="idle"] .bottom, .app[data-mode="idle"] .scene-tag { visibility: hidden; }
+
+.intro {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 18px 16px 18px;
+  background: linear-gradient(#0000 10%, #000d 55%);
+}
+.intro h1 { font-weight: 900; font-size: 30px; line-height: 1.22; margin: 0 0 8px; }
+html[lang="en"] .intro h1 { font-size: 27px; }
+.intro p { margin: 0 0 14px; color: #f1eef6; font-size: 14px; max-width: 30em; }
+.intro .err { color: #ffd0da; font-weight: 700; }
+.intro .err:empty { display: none; }
+.intro small { display: block; margin-top: 10px; color: var(--cam-soft); font-size: 12px; }
+.act {
+  width: 100%; min-height: 54px;
+  border: 0; border-radius: 14px;
+  background: #fff; color: var(--ink);
+  font-weight: 900; font-size: 18px; line-height: 1.25;
+}
+.act:disabled { opacity: .55; }
+.ghost { min-height: 54px; padding: 0 14px; border: 1.5px solid #fff6; border-radius: 14px; background: #000a; color: #fff; font-weight: 700; font-size: 15px; }
+
+/* ---------- report card: exam paper marked in red pen ---------- */
+.card-wrap { position: absolute; inset: 0; z-index: 5; background: var(--cam); padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); display: none; flex-direction: column; gap: 10px; overflow-y: auto; }
+.card-wrap.on { display: flex; }
+.card { background: var(--paper); color: var(--ink); border-radius: 6px; padding: 14px 14px 12px; }
+.paper-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 10px; }
+.paper-head h2 { font-size: 19px; font-weight: 900; line-height: 1.2; margin: 0; }
+.paper-head .subject { display: block; font-size: 12px; font-weight: 500; color: var(--soft); }
+.paper-head .mark { font-size: 11px; font-weight: 700; text-align: right; line-height: 1.3; }
+.card .shot { border-radius: 4px; overflow: hidden; background: #222; margin-bottom: 8px; max-height: 36vh; }
+.card .shot.off { display: none; }
+.card .shot img { display: block; width: 100%; max-height: 36vh; object-fit: cover; }
+.marks { width: 100%; border-collapse: collapse; font-size: 13px; }
+.marks th { text-align: left; font-size: 11px; font-weight: 700; color: var(--soft); padding: 0 0 3px; }
+.marks td { padding: 3px 0; border-top: 1px solid var(--paper-rule); vertical-align: middle; }
+.marks td.tally { color: var(--red-pen); width: 124px; line-height: 0; }
+.marks td.tally svg { width: 16px; height: 16px; margin-right: 4px; }
+.marks td.n { width: 72px; white-space: nowrap; line-height: 1.2; text-align: right; color: var(--red-pen); font-family: var(--font-pen); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--paper-rule); }
+.sum div { padding: 4px 0; font-size: 12px; font-weight: 700; color: var(--soft); white-space: nowrap; }
+.sum b { font-family: var(--font-pen); font-size: 23px; line-height: 1; color: var(--red-pen); margin: 0 3px; font-variant-numeric: tabular-nums; }
+.comment { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding-top: 8px; }
+.comment .k { display: block; font-size: 11px; font-weight: 700; color: var(--soft); }
+.comment p { margin: 0; font-family: var(--font-pen); font-weight: 700; font-size: 20px; line-height: 1.3; color: var(--red-pen); }
+.stamp { border: 2.5px solid var(--red-pen); border-radius: 6px; color: var(--red-pen); font-weight: 900; font-size: 14px; line-height: 1.25; text-align: center; padding: 5px 8px; max-width: 8em; text-wrap: balance; transform: rotate(-8deg); }
+.stamp small { display: block; font-size: 10px; font-weight: 700; border-bottom: 1.5px solid var(--red-pen); margin-bottom: 3px; padding-bottom: 2px; }
+html[lang="en"] .comment p { font-size: 23px; line-height: 1.1; }
+html[lang="en"] .marks td.n { font-size: 19px; }
+html[lang="en"] .sum b { font-size: 27px; }
+.row { display: flex; gap: 8px; }
+.row .act, .row .ghost { flex: 1; width: auto; min-height: 50px; font-size: 15px; }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cam-soft); min-height: 28px; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--pass); }
+.note { font-size: 12px; color: var(--cam-soft); }
+.note:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .heat { transition: none; }
+  .caption.shake, .flash.go { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-mode="idle">
+
+  <header class="top">
+    <button class="chip" id="recipe-chip" type="button"><span class="k" data-t="shotK">拍法</span><b id="recipe-name">全身低角度</b><span class="swap" data-t="swap">換一種</span></button>
+    <div class="top-r">
+      <button class="pill" id="voice" type="button" aria-pressed="true">聲音 開</button>
+      <button class="pill" id="lang" type="button" aria-label="切換語言 Switch language">EN</button>
+    </div>
+  </header>
+
+  <main class="finder" id="finder">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="heat" aria-hidden="true"></div>
+    <div class="scene-tag" id="scene-tag"></div>
+
+    <div class="gauge" aria-live="polite">
+      <div class="bars" id="rage-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="n"><b id="rage-n">0</b>/5</div>
+      <div class="l" data-t="rage">怒氣</div>
+    </div>
+
+    <div class="hold" id="hold" aria-hidden="true"></div>
+    <div class="caption" id="caption" aria-live="assertive">
+      <span class="who" id="who"></span>
+      <div class="line" id="line"></div>
+    </div>
+    <div class="flash" id="flash"></div>
+
+    <div class="intro" id="intro">
+      <h1 data-th="introH">你是男友。<br>她已經站好了。</h1>
+      <p data-t="introP">把鏡頭對著她。她會告訴你怎麼拍，一次一句；你照做，她才會消氣。全部到位就自動拍。</p>
+      <p class="err" id="err" role="alert"></p>
+      <button class="act" id="start" data-t="start">開相機，開始拍</button>
+      <small data-t="privacy">影像只在這支手機上處理，不會上傳。Voice: ElevenLabs</small>
+    </div>
+  </main>
+
+  <footer class="bottom">
+    <div class="prog-row"><div class="prog" id="dots" aria-hidden="true"></div><span><span data-t="passed">過關</span> <b id="prog-n">0/0</b></span></div>
+    <div class="btn-row">
+      <button class="pill" id="scene-btn" type="button"></button>
+      <button class="shutter" id="shutter" type="button" aria-label="手動拍"></button>
+      <div class="readout" id="readout"></div>
+    </div>
+  </footer>
+
+  <section class="card-wrap" id="card-wrap">
+    <div class="card" id="card">
+      <header class="paper-head">
+        <div><h2 data-t="cardTitle">男友拍照成績單</h2><span class="subject" id="card-recipe"></span></div>
+        <span class="mark" data-th="brand">Boyfriend Camera<br>男友相機</span>
+      </header>
+      <div class="shot" id="card-shot"><img id="card-img" alt=""></div>
+      <table class="marks">
+        <thead><tr><th data-t="thItem">項目</th><th data-t="thTold">被唸幾次</th><th></th></tr></thead>
+        <tbody id="marks"></tbody>
+      </table>
+      <div class="sum">
+        <div><span data-t="sumFixA">共被唸</span><b id="s-fix">0</b><span data-t="sumFixB">次</span></div>
+        <div><span data-t="sumRageA">最高怒氣</span><b id="s-rage">0</b>/5</div>
+        <div><span data-t="sumSecA">花了</span><b id="s-sec">0</b><span data-t="sumSecB">秒</span></div>
+      </div>
+      <div class="comment">
+        <div><span class="k" data-t="comment">評語</span><p id="card-verdict"></p></div>
+        <div class="stamp"><small data-t="rankK">男友等級</small><span id="s-rank"></span></div>
+      </div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="with-photo" checked> <span data-t="withPhoto">成績單帶這次的照片</span></label>
+    <div class="row">
+      <button class="act" id="share" data-t="share">分享成績單</button>
+      <button class="ghost" id="save" data-t="save">存照片</button>
+    </div>
+    <button class="ghost" id="again" data-t="again">再拍一次</button>
+    <div class="note" id="card-note" aria-live="polite"></div>
+  </section>
+</div>
+
+<script src="vendor/pose/pose.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app'), video = $('video'), finder = $('finder');
+
+  /* ---------- languages ---------- */
+  var lang = (navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  var STR = {
+    zh: {
+      shotK: '拍法', swap: '換一種', rage: '怒氣', passed: '過關',
+      introH: '你是男友。<br>她已經站好了。',
+      introP: '把鏡頭對著她。她會告訴你怎麼拍，一次一句；你照做，她才會消氣。全部到位就自動拍。',
+      start: '開相機，開始拍', loading: '載入中⋯', privacy: '影像只在這支手機上處理，不會上傳。Voice: ElevenLabs',
+      errDenied: '相機權限被拒絕了。請到瀏覽器設定允許這個網站使用相機，再重新整理。',
+      errInsecure: '這個網址不是 https，瀏覽器不讓網頁開相機。',
+      errNone: '找不到相機。', errModel: '人體偵測模型載入失敗，請重新整理再試一次。',
+      who0: '她說', who1: '她不耐煩了', who2: '她火大了',
+      okLine: '⋯⋯可以嘛。不要動。', doneLine: '看吧，有很難嗎？', nobodyLine: '喂？我在這裡。',
+      voiceOn: '聲音 開', voiceOff: '聲音 關',
+      sceneK: '場景：', scenery: '風景／景點', restaurant: '餐廳',
+      tilt: '歪', down: '俯', noSensor: '沒有動作感應器',
+      cardTitle: '男友拍照成績單', subject: '科目：', brand: 'Boyfriend Camera<br>男友相機', thItem: '項目', thTold: '被唸幾次',
+      times: function (n) { return n + ' 次'; }, firstTry: '一次過', skipped: '沒檢查',
+      sumFixA: '共被唸', sumFixB: '次', sumRageA: '最高怒氣', sumSecA: '花了', sumSecB: '秒', comment: '評語', rankK: '男友等級',
+      verdict0: '難得。今天晚餐你可以選。', verdict1: '照片能用。你的帳我先記著。', verdict2: '照片是好的。但我們回家再談。', verdictManual: '你自己按的。出事別找我。',
+      rank0: '御用攝影師候選人', rank1: '會移動的腳架', rank2: '人形腳架',
+      withPhoto: '成績單帶這次的照片', share: '分享成績單', save: '存照片', again: '再拍一次',
+      shareText: function (d) { return '男友相機成績單｜被唸 ' + d.fix + ' 次｜最高怒氣 ' + d.rage + '/5｜花了 ' + d.sec + ' 秒｜等級：' + d.rank; },
+      shared: '已經交給系統的分享選單。', downloaded: '這個瀏覽器不能直接分享，已改成下載圖片。', saved: '照片已下載。iPhone 上請在開啟的圖片長按，選「加入照片」。'
+    },
+    en: {
+      shotK: 'Shot', swap: 'Switch', rage: 'Rage', passed: 'Passed',
+      introH: "You're the boyfriend.<br>She's already posing.",
+      introP: 'Point the camera at her. She tells you how to shoot, one line at a time. Do it and she cools down. When everything is right, it shoots by itself.',
+      start: 'Open camera and start', loading: 'Loading…', privacy: 'The picture is processed on this phone only. Nothing is uploaded. Voice: ElevenLabs',
+      errDenied: 'Camera access was denied. Allow this site to use the camera in your browser settings, then reload.',
+      errInsecure: "This address isn't https, so the browser won't let the page open the camera.",
+      errNone: 'No camera found.', errModel: "The body detection model didn't load. Reload and try again.",
+      who0: 'She says', who1: 'Losing patience', who2: 'Fed up',
+      okLine: "...Okay. That's actually good. Don't move.", doneLine: 'See? Was that so hard?', nobodyLine: "Hello? I'm over here.",
+      voiceOn: 'Sound on', voiceOff: 'Sound off',
+      sceneK: 'Scene: ', scenery: 'Scenery', restaurant: 'Restaurant',
+      tilt: 'tilt', down: 'down', noSensor: 'no motion sensor',
+      cardTitle: 'Boyfriend Report Card', subject: 'Subject: ', brand: 'Boyfriend Camera', thItem: 'Item', thTold: 'Times told',
+      times: function (n) { return n + '×'; }, firstTry: 'First try', skipped: 'Not checked',
+      sumFixA: 'Told', sumFixB: 'times', sumRageA: 'Max rage', sumSecA: 'Took', sumSecB: 'sec', comment: 'Comment', rankK: 'Boyfriend rank',
+      verdict0: 'Wow. You get to pick dinner tonight.', verdict1: "Usable. I'm still keeping score.", verdict2: "The photo's good. We'll talk at home.", verdictManual: "You pressed it yourself. That's on you.",
+      rank0: 'Photographer in training', rank1: 'Tripod that walks', rank2: 'Human tripod',
+      withPhoto: 'Include this photo on the card', share: 'Share report card', save: 'Save photo', again: 'Shoot again',
+      shareText: function (d) { return 'Boyfriend Camera report card | Told ' + d.fix + ' times | Max rage ' + d.rage + '/5 | ' + d.sec + ' sec | Rank: ' + d.rank; },
+      shared: 'Handed to the system share sheet.', downloaded: "This browser can't share directly, so the image was downloaded instead.", saved: 'Photo downloaded. On iPhone, press and hold the opened image and choose Add to Photos.'
+    }
+  };
+  function T(k) { return STR[lang][k]; }
+  function L(o, key) { return lang === 'en' ? o.en[key] : o[key]; }
+
+  /* ---------- rules: every test reads the live measurements m ---------- */
+  var SENSOR = function (fn) { return function (m) { return !m.hasSensor || fn(m); }; };
+  var R = {
+    level: { id: 'level', short: '手機拿直', needsSensor: true, test: SENSOR(function (m) { return Math.abs(m.roll) <= 3; }),
+      lines: ['手機拿直。', '歪的。還是歪的。', '地平線不是溜滑梯好嗎。'],
+      en: { short: 'Level phone', lines: ['Straighten the phone.', "It's crooked. Still crooked.", 'The horizon is not a ramp.'] } },
+    low: { id: 'low', short: '蹲低拍', needsSensor: true, test: SENSOR(function (m) { return m.pitch <= 5; }),
+      lines: ['蹲下。', '再低。膝蓋彎下去。', '你的膝蓋是裝飾品嗎？'],
+      en: { short: 'Get low', lines: ['Get lower.', 'Lower. Bend your knees.', 'You have knees. Use them.'] } },
+    whole: { id: 'whole', short: '全身入鏡', test: function (m) { return m.feet && m.headTop >= 0.02 && m.feetY <= 0.985; },
+      lines: ['退後，拍全身。', '我的腳又被你切掉了。', '我穿這雙鞋不是讓你切掉的。'],
+      en: { short: 'Whole body in', lines: ['Back up. Get all of me.', 'You cut off my feet. Again.', "These shoes aren't here to be cropped."] } },
+    feet: { id: 'feet', short: '腳貼底邊', test: function (m) { return m.feet && 1 - m.feetY <= 0.10; },
+      lines: ['鏡頭往下，腳貼底邊。', '我的腳。畫面最下面。', '我腳下那一大片地板是要拍給誰看？'],
+      en: { short: 'Feet at bottom', lines: ['Tilt down. Feet at the bottom.', 'My feet. Bottom of the frame.', 'Why am I floating? Feet. At. The. Bottom.'] } },
+    size: { id: 'size', short: '人的大小', test: function (m) { return m.feet && m.feetY - m.headTop >= 0.33; },
+      lines: ['靠近一點。', '再近。我只剩一個點。', '你是在拍我還是在拍風景？'],
+      en: { short: 'Her size in frame', lines: ['Come closer.', "Closer. I'm a dot.", 'Am I the subject or the scenery?'] } },
+    center: { id: 'center', short: '把她置中', test: function (m) { return Math.abs(m.cx) <= 0.17; },
+      lines: ['把我放中間。', '中間。我說中間。', '你到底是拍我還是拍那個垃圾桶？'],
+      en: { short: 'Center her', lines: ['Put me in the middle.', 'Middle. The middle.', 'Are you shooting me or that trash can?'] } },
+    eye: { id: 'eye', short: '平視', needsSensor: true, test: SENSOR(function (m) { return Math.abs(m.pitch) <= 8; }),
+      lines: ['手機拿到胸口高度。', '不要從上面拍我。', '你是在拍我的頭頂嗎？'],
+      en: { short: 'Eye level', lines: ['Hold the phone at chest height.', 'Stop shooting down at me.', 'Are you photographing my scalp?'] } },
+    three: { id: 'three', short: '七分身', test: function (m) { return m.hips && m.hipY <= 0.92 && !m.knees; }, alt: 'close', altWhen: function (m) { return !m.hips || m.hipY > 0.92; },
+      lines: ['靠近，拍到大腿就好。', '再近。這張不拍腳。', '我說不拍腳，你退那麼遠幹嘛？'],
+      en: { short: 'Three-quarter crop', lines: ['Closer. Crop at my thighs.', 'Closer. No feet in this one.', 'I said no feet. Why so far?'] } },
+    close: { id: 'close', short: '太近', test: function () { return true; },
+      lines: ['退後一點。', '太近了。', '我不是要拍大頭貼。'],
+      en: { short: 'Too close', lines: ['Back up a little.', 'Too close.', "This isn't a mugshot."] } },
+    side: { id: 'side', short: '人放旁邊', test: function (m) { var a = Math.abs(m.cx); return a >= 0.08 && a <= 0.30; },
+      lines: ['把我放旁邊，留風景。', '不要置中。旁邊。', '每張都把我放正中間，是在拍證件照嗎？'],
+      en: { short: 'Off to one side', lines: ['Put me off to the side.', 'Not centered. To the side.', 'Dead center again? Is this a passport photo?'] } },
+    sky: { id: 'sky', short: '留天空', test: function (m) { return m.headTop >= 0.20; },
+      lines: ['鏡頭往上，留天空。', '天空。多一點。', '後面那麼漂亮，你只拍我的腿？'],
+      en: { short: 'Leave sky', lines: ['Tilt up. Leave some sky.', 'Sky. More of it.', 'All that view and you shot my legs?'] } },
+    far: { id: 'far', short: '距離', test: function (m) { return m.shoulderW >= 0.20 && m.shoulderW <= 0.44; }, alt: 'close', altWhen: function (m) { return m.shoulderW > 0.44; },
+      lines: ['靠近一點。我在這裡。', '再近。桌子不是主角。', '你是在拍我還是在拍整間餐廳？'],
+      en: { short: 'Distance', lines: ['Move in closer.', "Closer. The table isn't the star.", 'Me, or the whole restaurant?'] } },
+    head: { id: 'head', short: '頭頂留白', test: function (m) { return m.headTop >= 0.06; },
+      lines: ['鏡頭往上，頭頂留一點。', '我的頭頂。留白。', '你把我的頭切掉了，知道嗎？'],
+      en: { short: 'Headroom', lines: ['Tilt up. Leave room above my head.', 'My head. Give it space.', 'You cut off my head. Did you notice?'] } },
+    table: { id: 'table', short: '桌面入鏡', test: function (m) { return m.shoulderY <= 0.58; },
+      lines: ['鏡頭往下，把桌子拍進來。', '桌子。餐點。拍進來。', '我點這盤不是只為了吃的。'],
+      en: { short: 'Table in frame', lines: ['Tilt down. Get the table in.', 'The table. The food. In the shot.', "I didn't order this just to eat it."] } }
+  };
+  /* at a table she sits closer to the middle than in a scenery shot, so the same rule gets a looser band */
+  R.rside = { id: 'side', short: R.side.short, test: function (m) { var a = Math.abs(m.cx); return a >= 0.04 && a <= 0.30; }, lines: R.side.lines, en: R.side.en };
+  var RECIPES = [
+    { scene: 'scenery', name: '全身低角度', nameEn: 'Low-angle full body', rules: [R.level, R.low, R.whole, R.feet, R.size, R.center] },
+    { scene: 'scenery', name: '七分身留白', nameEn: 'Off-center 3/4', rules: [R.level, R.eye, R.three, R.side, R.sky] },
+    { scene: 'restaurant', name: '對桌半身', nameEn: 'Across the table', rules: [R.level, R.far, R.head, R.table, R.rside] }
+  ];
+  var recipeIndex = 0, RULES = RECIPES[0].rules, scene = 'scenery';
+  function rname(i) { return lang === 'en' ? RECIPES[i].nameEn : RECIPES[i].name; }
+
+  /* ---------- measurements ---------- */
+  var m = { person: false, hasSensor: false, roll: 0, pitch: 0, headTop: 0, feet: false, feetY: 0, hips: false, hipY: 0, knees: false, cx: 0, shoulderW: 0, shoulderY: 0 };
+  var VIS = 0.5;
+  function seen(p) { return p && p.visibility > VIS && p.y > -0.05 && p.y < 1.02 && p.x > -0.05 && p.x < 1.05; }
+  function measure(lm) {
+    if (!lm) { m.person = false; return; }
+    var ls = lm[11], rs = lm[12], nose = lm[0];
+    if (!(ls.visibility > VIS && rs.visibility > VIS)) { m.person = false; return; }
+    m.person = true;
+    var sy = (ls.y + rs.y) / 2, sx = (ls.x + rs.x) / 2;
+    m.shoulderY = sy;
+    m.shoulderW = Math.abs(ls.x - rs.x);
+    /* the top of the head sits about half a nose-to-shoulder distance above the nose */
+    m.headTop = nose.y - 0.55 * Math.max(0.02, sy - nose.y);
+    var lh = lm[23], rh = lm[24];
+    m.hips = seen(lh) && seen(rh);
+    m.hipY = (lh.y + rh.y) / 2;
+    m.knees = (seen(lm[25]) && lm[25].y < 0.98) || (seen(lm[26]) && lm[26].y < 0.98);
+    var fy = -1;
+    [27, 28, 29, 30, 31, 32].forEach(function (i) { var p = lm[i]; if (p.visibility > VIS && p.y > fy) fy = p.y; });
+    var ankles = (lm[27].visibility > VIS && lm[27].y < 1.0) || (lm[28].visibility > VIS && lm[28].y < 1.0);
+    m.feet = ankles && fy > 0;
+    m.feetY = fy;
+    m.cx = (m.hips ? (sx + (lh.x + rh.x) / 2) / 2 : sx) - 0.5;
+  }
+
+  /* phone attitude from the orientation sensor: gravity in device coordinates gives roll and how far the lens points down */
+  function onOrient(e) {
+    if (e.beta === null || e.gamma === null) return;
+    var b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
+    var gx = Math.sin(g) * Math.cos(b), gy = -Math.sin(b), gz = -Math.cos(g) * Math.cos(b);
+    var roll = Math.atan2(gx, -gy) * 180 / Math.PI;
+    var pitch = Math.asin(Math.max(-1, Math.min(1, -gz))) * 180 / Math.PI;
+    if (!m.hasSensor) { m.roll = roll; m.pitch = pitch; m.hasSensor = true; }
+    m.roll += (roll - m.roll) * 0.3;
+    m.pitch += (pitch - m.pitch) * 0.3;
+  }
+
+  /* ---------- voice: bundled clips first, the browser's own voice when a clip is missing ---------- */
+  var voiceOn = true, clip = new Audio(), clipsOK = { zh: null, en: null };
+  clip.preload = 'auto';
+  function probeClips(l) {
+    if (clipsOK[l] !== null) return;
+    clipsOK[l] = false;
+    fetch('audio/' + l + '/ok.mp3', { method: 'HEAD' }).then(function (r) { clipsOK[l] = r.ok; }).catch(function () { clipsOK[l] = false; });
+  }
+  function browserVoice(text, tier) {
+    try {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'en' ? 'en-US' : 'zh-TW'; u.rate = 1 + tier * 0.12;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function speak(key, text, tier) {
+    if (!voiceOn) return;
+    if (clipsOK[lang]) {
+      clip.onerror = function () { browserVoice(text, tier); };
+      clip.src = 'audio/' + lang + '/' + key + '.mp3';
+      var p = clip.play();
+      if (p && p.catch) p.catch(function () {});
+    } else { browserVoice(text, tier); }
+  }
+  function unlockAudio() {
+    try { clip.muted = true; clip.src = 'audio/' + lang + '/ok.mp3'; var p = clip.play(); if (p && p.then) p.then(function () { clip.pause(); clip.muted = false; }, function () { clip.muted = false; }); } catch (e) {}
+    try { if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
+  }
+
+  /* ---------- engine ---------- */
+  var NAG_MS = 5000, STABLE_MS = 300, HOLD_MS = 1100, NOBODY_MS = 3000, WARM_MS = 900;
+  var mode = 'idle', current = -1, currentAlt = false, anger = 0, maxAnger = 0, fixes = 0, t0 = 0, lastSay = 0, holdAt = 0, nobodyAt = 0, nobodySaid = 0;
+  var stable = [], flipAt = [], counts = {}, manual = false, seenAt = 0;
+  var lastCap = null;
+  function tierOf(a) { return a <= 0 ? 0 : (a <= 2 ? 1 : 2); }
+
+  function say(key, getText, tier, calm, silent) {
+    lastCap = { key: key, get: getText, tier: tier, calm: calm };
+    var text = getText();
+    $('caption').className = 'caption ' + (calm ? 'ok' : 't' + tier);
+    $('who').className = 'who' + (calm ? ' calm' : '');
+    $('who').textContent = calm ? T('who0') : T('who' + tier);
+    $('line').textContent = text;
+    if (!silent) speak(key, text, calm ? 0 : tier);
+  }
+  function shake() { var c = $('caption'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+
+  function useRecipe(i) {
+    recipeIndex = i; RULES = RECIPES[i].rules; scene = RECIPES[i].scene;
+    var dots = $('dots'); dots.textContent = '';
+    RULES.forEach(function () { dots.appendChild(document.createElement('i')); });
+    stable = RULES.map(function () { return false; }); flipAt = RULES.map(function () { return 0; });
+    current = -1;
+    paintStatic();
+  }
+  function paintStatic() {
+    $('recipe-name').textContent = rname(recipeIndex);
+    $('card-recipe').textContent = T('subject') + rname(recipeIndex);
+    $('scene-tag').textContent = T('sceneK') + T(scene);
+    $('scene-btn').textContent = T('sceneK') + T(scene);
+    $('voice').textContent = voiceOn ? T('voiceOn') : T('voiceOff');
+    $('lang').textContent = lang === 'en' ? '中文' : 'EN';
+  }
+  function paintHud() {
+    var bars = $('rage-bars').children, i;
+    for (i = 0; i < bars.length; i++) bars[i].classList.toggle('on', i < anger);
+    $('rage-n').textContent = String(anger);
+    app.style.setProperty('--anger', String(anger));
+    var dots = $('dots').children, passed = 0;
+    for (i = 0; i < RULES.length; i++) {
+      var now = (mode === 'coaching' && i === current);
+      dots[i].className = now ? 'now' : (stable[i] ? 'pass' : '');
+      if (stable[i]) passed += 1;
+    }
+    $('prog-n').textContent = passed + '/' + RULES.length;
+    $('readout').textContent = m.hasSensor ? (T('tilt') + ' ' + Math.round(m.roll) + '°\n' + T('down') + ' ' + Math.round(m.pitch) + '°') : T('noSensor');
+    $('readout').style.whiteSpace = 'pre';
+  }
+
+  function instruct(now) {
+    var rule = RULES[current], use = currentAlt ? R[rule.alt] : rule, tier = tierOf(anger);
+    fixes += 1;
+    counts[rule.id] = (counts[rule.id] || 0) + 1;
+    say(use.id + '_' + tier, function () { return L(use, 'lines')[tier]; }, tier, false);
+    lastSay = now;
+  }
+
+  function tick(now) {
+    if (mode !== 'coaching' && mode !== 'holding') return;
+    if (!m.person) {
+      if (!nobodyAt) nobodyAt = now;
+      seenAt = 0;
+      if (mode === 'holding') { mode = 'coaching'; $('hold').classList.remove('on'); }
+      if (now - nobodyAt > NOBODY_MS && now - nobodySaid > 7000) {
+        nobodySaid = now; current = -1;
+        say('nobody', function () { return T('nobodyLine'); }, 0, false);
+      }
+      paintHud();
+      return;
+    }
+    nobodyAt = 0;
+    var i, first = -1;
+    for (i = 0; i < RULES.length; i++) {
+      var pass = !!RULES[i].test(m);
+      if (pass === stable[i]) { flipAt[i] = 0; }
+      else if (!flipAt[i]) { flipAt[i] = now; }
+      else if (now - flipAt[i] >= STABLE_MS) { stable[i] = pass; flipAt[i] = 0; }
+      if (first === -1 && !stable[i]) first = i;
+    }
+    if (!seenAt) seenAt = now;
+    if (now - seenAt < WARM_MS) { paintHud(); return; }
+    if (first === -1) {
+      if (mode === 'coaching') {
+        if (current >= 0) anger = Math.max(0, anger - 1);
+        mode = 'holding'; holdAt = now; current = -1;
+        say('ok', function () { return T('okLine'); }, 0, true);
+        var h = $('hold'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on');
+      } else if (now - holdAt >= HOLD_MS) { capture(false); return; }
+    } else {
+      if (mode === 'holding') { mode = 'coaching'; $('hold').classList.remove('on'); }
+      var alt = !!(RULES[first].alt && RULES[first].altWhen(m));
+      if (first !== current || alt !== currentAlt) {
+        if (current >= 0 && first !== current && stable[current]) anger = Math.max(0, anger - 1);
+        current = first; currentAlt = alt;
+        instruct(now);
+      } else if (now - lastSay >= NAG_MS) {
+        anger = Math.min(5, anger + 1);
+        maxAnger = Math.max(maxAnger, anger);
+        shake();
+        instruct(now);
+      }
+    }
+    paintHud();
+  }
+
+  /* ---------- camera + pose loop ---------- */
+  var pose = null, proc = document.createElement('canvas'), pctx = proc.getContext('2d'), busy = false, lastSend = 0;
+  function crop() {
+    var vw = video.videoWidth, vh = video.videoHeight, bw = finder.clientWidth, bh = finder.clientHeight;
+    var s = Math.max(bw / vw, bh / vh), w = bw / s, h = bh / s;
+    return { x: (vw - w) / 2, y: (vh - h) / 2, w: w, h: h };
+  }
+  function loop() {
+    requestAnimationFrame(loop);
+    var now = performance.now();
+    if (busy || !pose || video.readyState < 2 || !video.videoWidth || now - lastSend < 80) return;
+    if (mode !== 'coaching' && mode !== 'holding') return;
+    busy = true; lastSend = now;
+    var c = crop();
+    proc.width = 256; proc.height = Math.round(256 * c.h / c.w);
+    pctx.drawImage(video, c.x, c.y, c.w, c.h, 0, 0, proc.width, proc.height);
+    pose.send({ image: proc }).then(function () { busy = false; }, function () { busy = false; });
+  }
+  function onPose(res) {
+    measure(res.poseLandmarks || null);
+    tick(performance.now());
+  }
+  function firstRecipeOf(s) { for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].scene === s) return i; return 0; }
+  function nextRecipeInScene() {
+    for (var k = 1; k <= RECIPES.length; k++) { var j = (recipeIndex + k) % RECIPES.length; if (RECIPES[j].scene === scene) return j; }
+    return recipeIndex;
+  }
+
+  var photoBlob = null, photoUrl = null, lastSecs = 0;
+  function capture(byHand) {
+    var c = crop(), cv = document.createElement('canvas');
+    cv.width = Math.round(c.w); cv.height = Math.round(c.h);
+    cv.getContext('2d').drawImage(video, c.x, c.y, c.w, c.h, 0, 0, cv.width, cv.height);
+    manual = byHand;
+    mode = 'shot';
+    $('hold').classList.remove('on');
+    var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    lastSecs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+    if (!byHand) say('done', function () { return T('doneLine'); }, 0, true);
+    cv.toBlob(function (b) {
+      photoBlob = b;
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(b);
+      $('card-img').src = photoUrl;
+      setTimeout(showCard, byHand ? 350 : 1300);
+    }, 'image/jpeg', 0.92);
+  }
+
+  /* ---------- report card ---------- */
+  var MARK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="';
+  function marks(n) {
+    if (!n) return MARK + 'M3 10L7.5 15L15.5 4"/></svg>';
+    var out = '';
+    for (var i = 0; i < Math.min(n, 6); i++) out += MARK + 'M4 4L14 14M14 4L4 14"/></svg>';
+    return out;
+  }
+  function verdictKey() { return manual ? 'verdictManual' : (maxAnger <= 1 ? 'verdict0' : (maxAnger <= 3 ? 'verdict1' : 'verdict2')); }
+  function rankKey() { return fixes <= 5 ? 'rank0' : (fixes <= 8 ? 'rank1' : 'rank2'); }
+  function rowText(r) {
+    var n = counts[r.id] || 0;
+    if (r.needsSensor && !m.hasSensor) return T('skipped');
+    return n ? T('times')(n) : T('firstTry');
+  }
+  function fillCard() {
+    $('s-fix').textContent = String(fixes);
+    $('s-rage').textContent = String(maxAnger);
+    $('s-sec').textContent = String(lastSecs);
+    $('card-verdict').textContent = T(verdictKey());
+    $('s-rank').textContent = T(rankKey());
+    var tb = $('marks'); tb.textContent = '';
+    RULES.forEach(function (r) {
+      var n = counts[r.id] || 0, skip = r.needsSensor && !m.hasSensor;
+      var tr = document.createElement('tr');
+      var a = document.createElement('td'); a.textContent = L(r, 'short');
+      var b = document.createElement('td'); b.className = 'tally'; b.setAttribute('aria-hidden', 'true');
+      if (!skip) b.innerHTML = marks(n);
+      var c = document.createElement('td'); c.className = 'n'; c.textContent = rowText(r);
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tb.appendChild(tr);
+    });
+  }
+  var cardBlob = null;
+  function prepareCard() { cardBlob = null; drawCardImage(function (b) { cardBlob = b; }); }
+  function showCard() {
+    fillCard();
+    prepareCard();
+    $('card-note').textContent = '';
+    $('card-wrap').classList.add('on');
+    mode = 'card';
+  }
+
+  /* the shareable picture: the same report card, drawn at 1080 wide */
+  function drawCardImage(done) {
+    var W = 1080, P = 64, withPhoto = $('with-photo').checked && photoUrl;
+    var img = new Image();
+    img.onload = paint; img.onerror = function () { withPhoto = false; paint(); };
+    if (withPhoto) img.src = photoUrl; else paint();
+    function paint() {
+      var ui = getComputedStyle(document.body).fontFamily, pen = getComputedStyle(document.documentElement).getPropertyValue('--font-pen');
+      var photoH = withPhoto ? Math.min(980, Math.round((W - 2 * P) * img.naturalHeight / img.naturalWidth)) : 0;
+      var rowH = 74, H = P + 160 + (withPhoto ? photoH + 40 : 0) + 50 + RULES.length * rowH + 150 + 290 + P;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var x = cv.getContext('2d'), y = P;
+      var RED = '#dc1432', INK = '#17131c', SOFT = '#5f5a6b', RULE = '#c9d6ea';
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+      x.textBaseline = 'alphabetic';
+      x.fillStyle = INK; x.font = '900 62px ' + ui; x.fillText(T('cardTitle'), P, y + 60);
+      x.fillStyle = SOFT; x.font = '500 34px ' + ui; x.fillText(T('subject') + rname(recipeIndex), P, y + 112);
+      x.fillStyle = INK; x.font = '700 32px ' + ui; x.textAlign = 'right'; x.fillText('Boyfriend Camera', W - P, y + 112); x.textAlign = 'left';
+      y += 132; x.fillStyle = INK; x.fillRect(P, y, W - 2 * P, 5); y += 28;
+      if (withPhoto) {
+        var sw = img.naturalWidth, sh = Math.round(sw * photoH / (W - 2 * P)), sy = Math.max(0, Math.round((img.naturalHeight - sh) * 0.35));
+        x.drawImage(img, 0, sy, sw, Math.min(sh, img.naturalHeight), P, y, W - 2 * P, photoH);
+        y += photoH + 40;
+      }
+      x.fillStyle = SOFT; x.font = '700 30px ' + ui;
+      x.fillText(T('thItem'), P, y + 30); x.fillText(T('thTold'), P + 430, y + 30); y += 50;
+      RULES.forEach(function (r) {
+        var n = counts[r.id] || 0, skip = r.needsSensor && !m.hasSensor;
+        x.fillStyle = RULE; x.fillRect(P, y, W - 2 * P, 2);
+        x.fillStyle = INK; x.font = '500 38px ' + ui; x.fillText(L(r, 'short'), P, y + 50);
+        x.strokeStyle = RED; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
+        var mx = P + 430, my = y + 22, k;
+        if (!skip) {
+          if (!n) { x.beginPath(); x.moveTo(mx + 2, my + 18); x.lineTo(mx + 14, my + 32); x.lineTo(mx + 36, my); x.stroke(); }
+          for (k = 0; k < Math.min(n, 6); k++) { x.beginPath(); x.moveTo(mx, my); x.lineTo(mx + 30, my + 30); x.moveTo(mx + 30, my); x.lineTo(mx, my + 30); x.stroke(); mx += 52; }
+        }
+        x.fillStyle = RED; x.font = '700 44px ' + pen; x.textAlign = 'right'; x.fillText(rowText(r), W - P, y + 52); x.textAlign = 'left';
+        y += rowH;
+      });
+      x.fillStyle = INK; x.fillRect(P, y, W - 2 * P, 5); y += 20;
+      var cols = [[T('sumFixA'), String(fixes), T('sumFixB')], [T('sumRageA'), String(maxAnger), '/5'], [T('sumSecA'), String(lastSecs), T('sumSecB')]];
+      cols.forEach(function (c, i) {
+        var cx = P + i * ((W - 2 * P) / 3);
+        x.fillStyle = SOFT; x.font = '700 32px ' + ui; x.fillText(c[0], cx, y + 56);
+        var w1 = x.measureText(c[0]).width + 12;
+        x.fillStyle = RED; x.font = '700 70px ' + pen; x.fillText(c[1], cx + w1, y + 62);
+        var w2 = x.measureText(c[1]).width + 12;
+        x.fillStyle = SOFT; x.font = '700 32px ' + ui; x.fillText(c[2], cx + w1 + w2, y + 56);
+      });
+      y += 100; x.fillStyle = RULE; x.fillRect(P, y, W - 2 * P, 2); y += 30;
+      x.fillStyle = SOFT; x.font = '700 30px ' + ui; x.fillText(T('comment'), P, y + 30);
+      x.fillStyle = RED; x.font = '700 ' + (lang === 'en' ? 66 : 56) + 'px ' + pen;
+      wrap(x, T(verdictKey()), P, y + 104, 600, lang === 'en' ? 64 : 72);
+      /* stamp */
+      x.save(); x.translate(W - P - 170, y + 110); x.rotate(-8 * Math.PI / 180);
+      x.strokeStyle = RED; x.lineWidth = 7; roundRect(x, -170, -84, 340, 168, 16); x.stroke();
+      x.fillStyle = RED; x.textAlign = 'center'; x.font = '700 28px ' + ui; x.fillText(T('rankK'), 0, -42);
+      x.fillRect(-140, -28, 280, 4);
+      x.font = '900 40px ' + ui; even(x, T(rankKey()), 0, 22, 300, 46);
+      x.restore();
+      cv.toBlob(function (b) { done(b); }, 'image/png');
+    }
+  }
+  function roundRect(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
+  function wrap(x, text, px, py, maxW, lh) {
+    var units = /\s/.test(text) ? text.split(' ') : text.split(''), sep = /\s/.test(text) ? ' ' : '', line = '';
+    units.forEach(function (u) {
+      var t = line ? line + sep + u : u;
+      if (x.measureText(t).width > maxW && line) { x.fillText(line, px, py); py += lh; line = u; } else { line = t; }
+    });
+    if (line) x.fillText(line, px, py);
+  }
+  function even(x, text, px, py, maxW, lh) {
+    if (x.measureText(text).width <= maxW) { x.fillText(text, px, py + lh / 2 - 6); return; }
+    var sp = /\s/.test(text), units = sp ? text.split(' ') : text.split(''), sep = sp ? ' ' : '', best = 1, bestW = 1e9;
+    for (var i = 1; i < units.length; i++) {
+      var w = Math.max(x.measureText(units.slice(0, i).join(sep)).width, x.measureText(units.slice(i).join(sep)).width);
+      if (w < bestW) { bestW = w; best = i; }
+    }
+    x.fillText(units.slice(0, best).join(sep), px, py); x.fillText(units.slice(best).join(sep), px, py + lh);
+  }
+  function download(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function shareBlob(blob) {
+    var file = new File([blob], 'boyfriend-camera-report.png', { type: 'image/png' });
+    var text = T('shareText')({ fix: fixes, rage: maxAnger, sec: lastSecs, rank: T(rankKey()) });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], text: text }).then(function () { $('card-note').textContent = T('shared'); }, function () {});
+    } else { download(blob, 'boyfriend-camera-report.png'); $('card-note').textContent = T('downloaded'); }
+  }
+  $('share').addEventListener('click', function () {
+    if (cardBlob) shareBlob(cardBlob); else drawCardImage(shareBlob);
+  });
+  $('save').addEventListener('click', function () {
+    if (!photoBlob) return;
+    var file = new File([photoBlob], 'boyfriend-camera.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); }
+    else { download(photoBlob, 'boyfriend-camera.jpg'); $('card-note').textContent = T('saved'); }
+  });
+  $('with-photo').addEventListener('change', function () { $('card-shot').classList.toggle('off', !this.checked); prepareCard(); });
+
+  /* ---------- start / restart ---------- */
+  function begin() {
+    anger = 0; maxAnger = 0; fixes = 0; counts = {}; current = -1; currentAlt = false; manual = false;
+    nobodyAt = 0; nobodySaid = 0; lastSay = 0; seenAt = 0;
+    stable = RULES.map(function () { return false; }); flipAt = RULES.map(function () { return 0; });
+    t0 = performance.now();
+    $('card-wrap').classList.remove('on');
+    $('line').textContent = ''; $('who').textContent = '';
+    mode = 'coaching';
+    app.setAttribute('data-mode', 'on');
+    paintStatic(); paintHud();
+  }
+  var starting = false;
+  $('start').addEventListener('click', function () {
+    if (starting) return;
+    starting = true;
+    var btn = $('start'); btn.disabled = true; btn.textContent = T('loading'); $('err').textContent = '';
+    unlockAudio();
+    /* iPhone only hands out motion data after a tap, and only asks once */
+    try {
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (s) { if (s === 'granted') window.addEventListener('deviceorientation', onOrient); }, function () {});
+      } else { window.addEventListener('deviceorientation', onOrient); }
+    } catch (e) {}
+    var fail = function (key) { starting = false; btn.disabled = false; btn.textContent = T('start'); $('err').textContent = T(key); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fail(window.isSecureContext ? 'errNone' : 'errInsecure'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } }).then(function (stream) {
+      video.srcObject = stream;
+      return video.play().catch(function () {});
+    }).then(function () {
+      if (!pose) {
+        var p = new Pose({ locateFile: function (f) { return 'vendor/pose/' + f; } });
+        p.setOptions({ modelComplexity: 0, smoothLandmarks: true, enableSegmentation: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+        p.onResults(onPose);
+        return p.initialize().then(function () { pose = p; });
+      }
+    }).then(function () {
+      $('intro').style.display = 'none';
+      starting = false;
+      begin();
+      requestAnimationFrame(loop);
+    }).catch(function (e) {
+      var n = e && e.name;
+      fail(n === 'NotAllowedError' || n === 'SecurityError' ? 'errDenied' : (n === 'NotFoundError' || n === 'OverconstrainedError' ? 'errNone' : (video.srcObject ? 'errModel' : 'errNone')));
+    });
+  });
+  $('again').addEventListener('click', function () { useRecipe(nextRecipeInScene()); begin(); });
+  $('shutter').addEventListener('click', function () { if (mode === 'coaching' || mode === 'holding') capture(true); });
+  $('recipe-chip').addEventListener('click', function () {
+    useRecipe(nextRecipeInScene());
+    if (mode !== 'idle' && mode !== 'card') begin();
+  });
+  $('scene-btn').addEventListener('click', function () {
+    useRecipe(firstRecipeOf(scene === 'scenery' ? 'restaurant' : 'scenery'));
+    if (mode !== 'idle' && mode !== 'card') begin();
+  });
+  $('voice').addEventListener('click', function () {
+    voiceOn = !voiceOn;
+    this.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
+    if (!voiceOn) { try { clip.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+    paintStatic();
+  });
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    var i, nodes = document.querySelectorAll('[data-t]');
+    for (i = 0; i < nodes.length; i++) nodes[i].textContent = T(nodes[i].getAttribute('data-t'));
+    nodes = document.querySelectorAll('[data-th]');
+    for (i = 0; i < nodes.length; i++) nodes[i].innerHTML = T(nodes[i].getAttribute('data-th'));
+    probeClips(lang);
+    paintStatic();
+    if (lastCap && mode !== 'idle') say(lastCap.key, lastCap.get, lastCap.tier, lastCap.calm, true);
+    if (mode === 'card') { fillCard(); prepareCard(); }
+    if (mode !== 'idle') paintHud();
+  }
+  $('lang').addEventListener('click', function () { lang = lang === 'en' ? 'zh' : 'en'; applyLang(); });
+
+  useRecipe(0);
+  applyLang();
+
+  /* test hook: lets a page script read the live state without touching the UI */
+  window.__bfcam = { lines: function () {
+      var out = [], seen = {};
+      Object.keys(R).forEach(function (k) { var r = R[k]; if (seen[r.id]) return; seen[r.id] = 1; out.push({ id: r.id, zh: r.lines, en: r.en.lines }); });
+      out.push({ id: 'moments', keys: ['nobody', 'ok', 'done'], zh: [STR.zh.nobodyLine, STR.zh.okLine, STR.zh.doneLine], en: [STR.en.nobodyLine, STR.en.okLine, STR.en.doneLine] });
+      return out;
+    }, orient: onOrient, cardBlob: function () { return cardBlob; }, state: function () { return { mode: mode, m: m, stable: stable.slice(), current: current, anger: anger, fixes: fixes, recipe: recipeIndex, scene: scene, line: $('line').textContent, clipsOK: clipsOK }; } };
+})();
+</script>
+</body>
+</html>
