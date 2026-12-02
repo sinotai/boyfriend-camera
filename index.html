@@ -98,6 +98,31 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--caption); outli
   padding: 3px 9px; border-radius: 4px;
   background: #000a; border: 1px solid #fff5;
 }
+.bet-tag {
+  position: absolute; left: 10px; top: 42px; max-width: 62%;
+  font-size: 12px; font-weight: 700;
+  padding: 3px 9px; border-radius: 4px;
+  background: #000a; border: 1px solid #fff5;
+}
+.bet-tag.lost { background: var(--rage); border-color: #000; }
+.bet-tag:empty { display: none; }
+.bang {
+  position: absolute; left: 50%; top: 36%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  background: var(--rage); color: #fff;
+  border: 4px solid #000; border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 900; font-size: 26px; line-height: 1.25; text-align: center; white-space: nowrap;
+  pointer-events: none; opacity: 0;
+}
+.bang.go { animation: bang 2.4s ease-out forwards; }
+@keyframes bang {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-6deg) scale(.3); }
+  10% { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg) scale(1.15); }
+  18% { transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+}
 .gauge {
   position: absolute; right: 10px; top: 14%;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -170,7 +195,7 @@ html[lang="en"] .caption.t2 .line { font-size: clamp(23px, 6.4vw, 29px); }
 .readout { justify-self: end; font-size: 12px; color: var(--cam-soft); font-variant-numeric: tabular-nums; text-align: right; line-height: 1.35; }
 
 /* before the shoot starts, the coaching layer stays out of the way */
-.app[data-mode="idle"] .caption, .app[data-mode="idle"] .gauge, .app[data-mode="idle"] .bottom, .app[data-mode="idle"] .scene-tag { visibility: hidden; }
+.app[data-mode="idle"] .caption, .app[data-mode="idle"] .gauge, .app[data-mode="idle"] .bottom, .app[data-mode="idle"] .scene-tag, .app[data-mode="idle"] .bet-tag { visibility: hidden; }
 
 .intro {
   position: absolute; inset: 0;
@@ -184,6 +209,19 @@ html[lang="en"] .intro h1 { font-size: 27px; }
 .intro .err { color: #ffd0da; font-weight: 700; }
 .intro .err:empty { display: none; }
 .intro small { display: block; margin-top: 10px; color: var(--cam-soft); font-size: 12px; }
+/* the bet she places before he starts */
+.stake { margin: 0 0 14px; }
+.stake-lead { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.stake-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.stake-chips button, .stake-chips input {
+  min-height: 38px; padding: 0 12px;
+  border: 1.5px solid #fff6; border-radius: 999px;
+  background: #000a; color: #fff;
+  font: inherit; font-size: 13px; font-weight: 700;
+}
+.stake-chips input { width: 9.5em; }
+.stake-chips input::placeholder { color: var(--cam-soft); font-weight: 500; }
+.stake-chips button[aria-pressed="true"], .stake-chips input.on { background: var(--caption); color: var(--ink); border-color: #000; }
 .act {
   width: 100%; min-height: 54px;
   border: 0; border-radius: 14px;
@@ -221,6 +259,12 @@ html[lang="en"] .intro h1 { font-size: 27px; }
 html[lang="en"] .comment p { font-size: 23px; line-height: 1.1; }
 html[lang="en"] .marks td.n { font-size: 19px; }
 html[lang="en"] .sum b { font-size: 27px; }
+.bet { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--paper-rule); font-size: 14px; }
+.bet .k { font-size: 11px; font-weight: 700; color: var(--soft); }
+.bet b { flex: 1; font-weight: 900; }
+.bet-res { font-family: var(--font-pen); font-weight: 700; font-size: 19px; color: var(--soft); white-space: nowrap; }
+.bet.lost .bet-res { color: var(--red-pen); }
+html[lang="en"] .bet-res { font-size: 23px; }
 .row { display: flex; gap: 8px; }
 .row .act, .row .ghost { flex: 1; width: auto; min-height: 50px; font-size: 15px; }
 .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cam-soft); min-height: 28px; }
@@ -231,6 +275,7 @@ html[lang="en"] .sum b { font-size: 27px; }
 @media (prefers-reduced-motion: reduce) {
   .heat { transition: none; }
   .caption.shake, .flash.go { animation: none; }
+  .bang.go { animation: none; opacity: 1; }
 }
 </style>
 </head>
@@ -238,7 +283,7 @@ html[lang="en"] .sum b { font-size: 27px; }
 <div class="app" id="app" data-mode="idle">
 
   <header class="top">
-    <button class="chip" id="recipe-chip" type="button"><span class="k" data-t="shotK">拍法</span><b id="recipe-name">全身低角度</b><span class="swap" data-t="swap">換一種</span></button>
+    <button class="chip" id="recipe-chip" type="button"><span class="k" id="shot-k">拍法</span><b id="recipe-name">全身低角度</b><span class="swap" data-t="swap">換一種</span></button>
     <div class="top-r">
       <button class="pill" id="voice" type="button" aria-pressed="true">聲音 開</button>
       <button class="pill" id="lang" type="button" aria-label="切換語言 Switch language">EN</button>
@@ -250,6 +295,8 @@ html[lang="en"] .sum b { font-size: 27px; }
     <div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="heat" aria-hidden="true"></div>
     <div class="scene-tag" id="scene-tag"></div>
+    <div class="bet-tag" id="bet-tag"></div>
+    <div class="bang" id="bang" aria-live="assertive"></div>
 
     <div class="gauge" aria-live="polite">
       <div class="bars" id="rage-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -267,6 +314,7 @@ html[lang="en"] .sum b { font-size: 27px; }
     <div class="intro" id="intro">
       <h1 data-th="introH">你是男友。<br>她已經站好了。</h1>
       <p data-t="introP">把鏡頭對著她。她會告訴你怎麼拍，一次一句；你照做，她才會消氣。全部到位就自動拍。</p>
+      <div class="stake" id="stake-intro"></div>
       <p class="err" id="err" role="alert"></p>
       <button class="act" id="start" data-t="start">開相機，開始拍</button>
       <small data-t="privacy">影像只在這支手機上處理，不會上傳。Voice: ElevenLabs</small>
@@ -302,7 +350,9 @@ html[lang="en"] .sum b { font-size: 27px; }
         <div><span class="k" data-t="comment">評語</span><p id="card-verdict"></p></div>
         <div class="stamp"><small data-t="rankK">男友等級</small><span id="s-rank"></span></div>
       </div>
+      <div class="bet" id="card-bet"><span class="k" data-t="stakeK">賭注</span><b id="card-bet-text"></b><span class="bet-res" id="card-bet-res"></span></div>
     </div>
+    <div class="stake" id="stake-card"></div>
     <label class="toggle"><input type="checkbox" id="with-photo" checked> <span data-t="withPhoto">成績單帶這次的照片</span></label>
     <div class="row">
       <button class="act" id="share" data-t="share">分享成績單</button>
@@ -324,9 +374,12 @@ html[lang="en"] .sum b { font-size: 27px; }
   var lang = (navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
   var STR = {
     zh: {
-      shotK: '拍法', swap: '換一種', rage: '怒氣', passed: '過關',
+      shotK: '拍法', shotAuto: '自動選', swap: '換一種', rage: '怒氣', passed: '過關',
       introH: '你是男友。<br>她已經站好了。',
-      introP: '把鏡頭對著她。她會告訴你怎麼拍，一次一句；你照做，她才會消氣。全部到位就自動拍。',
+      introP: '把鏡頭對著她。你怎麼框，她就用那種拍法的標準糾正你，一次一句；全部到位就自動拍。',
+      stakeK: '賭注', stakeLead: '先下注：他把妳惹到怒氣爆表，就要⋯⋯', nextStake: '下一張的賭注', stakeNone: '不賭',
+      stakes: ['請我喝飲料', '今晚洗碗', '按摩十分鐘', '下一餐他請'], stakeCustom: '自己寫一個',
+      stakeTag: function (t) { return '賭注：' + t; }, betLost: '成立', betSafe: '他逃過了', lostCaption: '怒氣爆表。賭注成立！',
       start: '開相機，開始拍', loading: '載入中⋯', privacy: '影像只在這支手機上處理，不會上傳。Voice: ElevenLabs',
       errDenied: '相機權限被拒絕了。請到瀏覽器設定允許這個網站使用相機，再重新整理。',
       errInsecure: '這個網址不是 https，瀏覽器不讓網頁開相機。',
@@ -342,13 +395,16 @@ html[lang="en"] .sum b { font-size: 27px; }
       verdict0: '難得。今天晚餐你可以選。', verdict1: '照片能用。你的帳我先記著。', verdict2: '照片是好的。但我們回家再談。', verdictManual: '你自己按的。出事別找我。',
       rank0: '御用攝影師候選人', rank1: '會移動的腳架', rank2: '人形腳架',
       withPhoto: '成績單帶這次的照片', share: '分享成績單', save: '存照片', again: '再拍一次',
-      shareText: function (d) { return '男友相機成績單｜被唸 ' + d.fix + ' 次｜最高怒氣 ' + d.rage + '/5｜花了 ' + d.sec + ' 秒｜等級：' + d.rank; },
+      shareText: function (d) { return '男友相機成績單｜被唸 ' + d.fix + ' 次｜最高怒氣 ' + d.rage + '/5｜花了 ' + d.sec + ' 秒｜等級：' + d.rank + (d.bet ? '｜賭注：' + d.bet + '（' + d.betRes + '）' : ''); },
       shared: '已經交給系統的分享選單。', downloaded: '這個瀏覽器不能直接分享，已改成下載圖片。', saved: '照片已下載。iPhone 上請在開啟的圖片長按，選「加入照片」。'
     },
     en: {
-      shotK: 'Shot', swap: 'Switch', rage: 'Rage', passed: 'Passed',
+      shotK: 'Shot', shotAuto: 'Auto', swap: 'Switch', rage: 'Rage', passed: 'Passed',
       introH: "You're the boyfriend.<br>She's already posing.",
-      introP: 'Point the camera at her. She tells you how to shoot, one line at a time. Do it and she cools down. When everything is right, it shoots by itself.',
+      introP: 'Point the camera at her. However you frame it, she corrects you by the rules of that kind of shot, one line at a time. When everything is right, it shoots by itself.',
+      stakeK: 'Bet', stakeLead: 'Place a bet: if he pushes you to max rage, he\u2026', nextStake: 'Bet for the next shot', stakeNone: 'No bet',
+      stakes: ['Buys me a drink', 'Does the dishes tonight', 'Gives a 10-minute massage', 'Pays for the next meal'], stakeCustom: 'Write your own',
+      stakeTag: function (t) { return 'Bet: ' + t; }, betLost: 'He lost', betSafe: 'He escaped', lostCaption: 'Max rage. He lost the bet!',
       start: 'Open camera and start', loading: 'Loading…', privacy: 'The picture is processed on this phone only. Nothing is uploaded. Voice: ElevenLabs',
       errDenied: 'Camera access was denied. Allow this site to use the camera in your browser settings, then reload.',
       errInsecure: "This address isn't https, so the browser won't let the page open the camera.",
@@ -364,7 +420,7 @@ html[lang="en"] .sum b { font-size: 27px; }
       verdict0: 'Wow. You get to pick dinner tonight.', verdict1: "Usable. I'm still keeping score.", verdict2: "The photo's good. We'll talk at home.", verdictManual: "You pressed it yourself. That's on you.",
       rank0: 'Photographer in training', rank1: 'Tripod that walks', rank2: 'Human tripod',
       withPhoto: 'Include this photo on the card', share: 'Share report card', save: 'Save photo', again: 'Shoot again',
-      shareText: function (d) { return 'Boyfriend Camera report card | Told ' + d.fix + ' times | Max rage ' + d.rage + '/5 | ' + d.sec + ' sec | Rank: ' + d.rank; },
+      shareText: function (d) { return 'Boyfriend Camera report card | Told ' + d.fix + ' times | Max rage ' + d.rage + '/5 | ' + d.sec + ' sec | Rank: ' + d.rank + (d.bet ? ' | Bet: ' + d.bet + ' (' + d.betRes + ')' : ''); },
       shared: 'Handed to the system share sheet.', downloaded: "This browser can't share directly, so the image was downloaded instead.", saved: 'Photo downloaded. On iPhone, press and hold the opened image and choose Add to Photos.'
     }
   };
@@ -420,11 +476,20 @@ html[lang="en"] .sum b { font-size: 27px; }
   /* at a table she sits closer to the middle than in a scenery shot, so the same rule gets a looser band */
   R.rside = { id: 'side', short: R.side.short, test: function (m) { var a = Math.abs(m.cx); return a >= 0.04 && a <= 0.30; }, lines: R.side.lines, en: R.side.en };
   var RECIPES = [
-    { scene: 'scenery', name: '全身低角度', nameEn: 'Low-angle full body', rules: [R.level, R.low, R.whole, R.feet, R.size, R.center] },
-    { scene: 'scenery', name: '七分身留白', nameEn: 'Off-center 3/4', rules: [R.level, R.eye, R.three, R.side, R.sky] },
-    { scene: 'restaurant', name: '對桌半身', nameEn: 'Across the table', rules: [R.level, R.far, R.head, R.table, R.rside] }
+    { key: 'full', scene: 'scenery', name: '全身低角度', nameEn: 'Low-angle full body', rules: [R.level, R.low, R.whole, R.feet, R.size, R.center] },
+    { key: 'three', scene: 'scenery', name: '七分身留白', nameEn: 'Off-center 3/4', rules: [R.level, R.eye, R.three, R.side, R.sky] },
+    { key: 'half', scene: 'scenery', name: '半身留白', nameEn: 'Off-center half body', rules: [R.level, R.eye, R.head, R.side] },
+    { key: 'table', scene: 'restaurant', name: '對桌半身', nameEn: 'Across the table', rules: [R.level, R.far, R.head, R.table, R.rside] }
   ];
   var recipeIndex = 0, RULES = RECIPES[0].rules, scene = 'scenery';
+  /* the shot is chosen from how he frames her: feet or knees in view means a full-body shot, hips without knees a three-quarter, neither a half body */
+  var autoPick = true, picked = false;
+  function pickByFraming() {
+    if (scene !== 'scenery') return firstRecipeOf(scene);
+    var key = (m.feet || m.knees) ? 'full' : ((m.hips && m.hipY <= 0.95) ? 'three' : 'half');
+    for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].key === key) return i;
+    return recipeIndex;
+  }
   function rname(i) { return lang === 'en' ? RECIPES[i].nameEn : RECIPES[i].name; }
 
   /* ---------- measurements ---------- */
@@ -496,6 +561,44 @@ html[lang="en"] .sum b { font-size: 27px; }
     try { if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
   }
 
+  /* ---------- the bet: she names a price before he starts; max rage means he pays ---------- */
+  var stake = { kind: 'none', i: 0, text: '' }, betLost = false;
+  function stakeText() { return stake.kind === 'preset' ? T('stakes')[stake.i] : (stake.kind === 'custom' ? stake.text.trim() : ''); }
+  function renderStake(box) {
+    box.textContent = '';
+    var lead = document.createElement('div'); lead.className = 'stake-lead';
+    lead.textContent = T(box.id === 'stake-card' ? 'nextStake' : 'stakeLead'); box.appendChild(lead);
+    var row = document.createElement('div'); row.className = 'stake-chips';
+    var chip = function (label, on, fn) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.addEventListener('click', fn); row.appendChild(b);
+    };
+    chip(T('stakeNone'), stake.kind === 'none', function () { stake.kind = 'none'; renderStakes(); });
+    T('stakes').forEach(function (s, i) {
+      chip(s, stake.kind === 'preset' && stake.i === i, function () { stake.kind = 'preset'; stake.i = i; renderStakes(); });
+    });
+    var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 16; inp.id = box.id + '-own';
+    inp.placeholder = T('stakeCustom'); inp.setAttribute('aria-label', T('stakeCustom'));
+    inp.value = stake.kind === 'custom' ? stake.text : ''; inp.className = stake.kind === 'custom' ? 'on' : '';
+    inp.addEventListener('input', function () { stake.text = inp.value; stake.kind = inp.value.trim() ? 'custom' : 'none'; paintBet(); });
+    inp.addEventListener('change', renderStakes);
+    row.appendChild(inp); box.appendChild(row);
+  }
+  function renderStakes() { renderStake($('stake-intro')); renderStake($('stake-card')); paintBet(); }
+  function paintBet() {
+    var t = stakeText(), tag = $('bet-tag');
+    tag.textContent = t ? T('stakeTag')(t) : '';
+    tag.classList.toggle('lost', betLost);
+  }
+  function loseBet() {
+    if (betLost || !stakeText()) return;
+    betLost = true;
+    paintBet();
+    var b = $('bang'); b.textContent = T('lostCaption');
+    b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+    try { if (navigator.vibrate) navigator.vibrate([140, 70, 140]); } catch (e) {}
+  }
+
   /* ---------- engine ---------- */
   var NAG_MS = 5000, STABLE_MS = 300, HOLD_MS = 1100, NOBODY_MS = 3000, WARM_MS = 900;
   var mode = 'idle', current = -1, currentAlt = false, anger = 0, maxAnger = 0, fixes = 0, t0 = 0, lastSay = 0, holdAt = 0, nobodyAt = 0, nobodySaid = 0;
@@ -523,6 +626,7 @@ html[lang="en"] .sum b { font-size: 27px; }
     paintStatic();
   }
   function paintStatic() {
+    $('shot-k').textContent = T(autoPick ? 'shotAuto' : 'shotK');
     $('recipe-name').textContent = rname(recipeIndex);
     $('card-recipe').textContent = T('subject') + rname(recipeIndex);
     $('scene-tag').textContent = T('sceneK') + T(scene);
@@ -578,6 +682,13 @@ html[lang="en"] .sum b { font-size: 27px; }
     }
     if (!seenAt) seenAt = now;
     if (now - seenAt < WARM_MS) { paintHud(); return; }
+    if (!picked) {
+      picked = true;
+      if (autoPick) {
+        var want = pickByFraming();
+        if (want !== recipeIndex) { useRecipe(want); seenAt = now; paintHud(); return; }
+      }
+    }
     if (first === -1) {
       if (mode === 'coaching') {
         if (current >= 0) anger = Math.max(0, anger - 1);
@@ -595,6 +706,7 @@ html[lang="en"] .sum b { font-size: 27px; }
       } else if (now - lastSay >= NAG_MS) {
         anger = Math.min(5, anger + 1);
         maxAnger = Math.max(maxAnger, anger);
+        if (anger >= 5) loseBet();
         shake();
         instruct(now);
       }
@@ -660,9 +772,10 @@ html[lang="en"] .sum b { font-size: 27px; }
   }
   function verdictKey() { return manual ? 'verdictManual' : (maxAnger <= 1 ? 'verdict0' : (maxAnger <= 3 ? 'verdict1' : 'verdict2')); }
   function rankKey() { return fixes <= 5 ? 'rank0' : (fixes <= 8 ? 'rank1' : 'rank2'); }
+  function unchecked(r) { return (r.needsSensor && !m.hasSensor) || (!(counts[r.id] || 0) && !stable[RULES.indexOf(r)]); }
   function rowText(r) {
     var n = counts[r.id] || 0;
-    if (r.needsSensor && !m.hasSensor) return T('skipped');
+    if (unchecked(r)) return T('skipped');
     return n ? T('times')(n) : T('firstTry');
   }
   function fillCard() {
@@ -671,9 +784,14 @@ html[lang="en"] .sum b { font-size: 27px; }
     $('s-sec').textContent = String(lastSecs);
     $('card-verdict').textContent = T(verdictKey());
     $('s-rank').textContent = T(rankKey());
+    var bet = stakeText();
+    $('card-bet').style.display = bet ? '' : 'none';
+    $('card-bet').classList.toggle('lost', betLost);
+    $('card-bet-text').textContent = bet;
+    $('card-bet-res').textContent = bet ? T(betLost ? 'betLost' : 'betSafe') : '';
     var tb = $('marks'); tb.textContent = '';
     RULES.forEach(function (r) {
-      var n = counts[r.id] || 0, skip = r.needsSensor && !m.hasSensor;
+      var n = counts[r.id] || 0, skip = unchecked(r);
       var tr = document.createElement('tr');
       var a = document.createElement('td'); a.textContent = L(r, 'short');
       var b = document.createElement('td'); b.className = 'tally'; b.setAttribute('aria-hidden', 'true');
@@ -701,7 +819,7 @@ html[lang="en"] .sum b { font-size: 27px; }
     function paint() {
       var ui = getComputedStyle(document.body).fontFamily, pen = getComputedStyle(document.documentElement).getPropertyValue('--font-pen');
       var photoH = withPhoto ? Math.min(980, Math.round((W - 2 * P) * img.naturalHeight / img.naturalWidth)) : 0;
-      var rowH = 74, H = P + 160 + (withPhoto ? photoH + 40 : 0) + 50 + RULES.length * rowH + 150 + 290 + P;
+      var rowH = 74, H = P + 160 + (withPhoto ? photoH + 40 : 0) + 50 + RULES.length * rowH + 150 + 290 + (stakeText() ? 120 : 0) + P;
       var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       var x = cv.getContext('2d'), y = P;
       var RED = '#dc1432', INK = '#17131c', SOFT = '#5f5a6b', RULE = '#c9d6ea';
@@ -719,7 +837,7 @@ html[lang="en"] .sum b { font-size: 27px; }
       x.fillStyle = SOFT; x.font = '700 30px ' + ui;
       x.fillText(T('thItem'), P, y + 30); x.fillText(T('thTold'), P + 430, y + 30); y += 50;
       RULES.forEach(function (r) {
-        var n = counts[r.id] || 0, skip = r.needsSensor && !m.hasSensor;
+        var n = counts[r.id] || 0, skip = unchecked(r);
         x.fillStyle = RULE; x.fillRect(P, y, W - 2 * P, 2);
         x.fillStyle = INK; x.font = '500 38px ' + ui; x.fillText(L(r, 'short'), P, y + 50);
         x.strokeStyle = RED; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
@@ -752,6 +870,16 @@ html[lang="en"] .sum b { font-size: 27px; }
       x.fillRect(-140, -28, 280, 4);
       x.font = '900 40px ' + ui; even(x, T(rankKey()), 0, 22, 300, 46);
       x.restore();
+      var bet = stakeText();
+      if (bet) {
+        var by = y + 232;
+        x.fillStyle = RULE; x.fillRect(P, by, W - 2 * P, 2);
+        x.textAlign = 'left'; x.fillStyle = SOFT; x.font = '700 30px ' + ui; x.fillText(T('stakeK'), P, by + 62);
+        var kw = x.measureText(T('stakeK')).width + 20;
+        x.fillStyle = INK; x.font = '900 40px ' + ui; x.fillText(bet, P + kw, by + 64);
+        x.fillStyle = betLost ? RED : SOFT; x.font = '700 ' + (lang === 'en' ? 58 : 50) + 'px ' + pen; x.textAlign = 'right';
+        x.fillText(T(betLost ? 'betLost' : 'betSafe'), W - P, by + 66); x.textAlign = 'left';
+      }
       cv.toBlob(function (b) { done(b); }, 'image/png');
     }
   }
@@ -780,7 +908,7 @@ html[lang="en"] .sum b { font-size: 27px; }
   }
   function shareBlob(blob) {
     var file = new File([blob], 'boyfriend-camera-report.png', { type: 'image/png' });
-    var text = T('shareText')({ fix: fixes, rage: maxAnger, sec: lastSecs, rank: T(rankKey()) });
+    var text = T('shareText')({ fix: fixes, rage: maxAnger, sec: lastSecs, rank: T(rankKey()), bet: stakeText(), betRes: T(betLost ? 'betLost' : 'betSafe') });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], text: text }).then(function () { $('card-note').textContent = T('shared'); }, function () {});
     } else { download(blob, 'boyfriend-camera-report.png'); $('card-note').textContent = T('downloaded'); }
@@ -799,6 +927,7 @@ html[lang="en"] .sum b { font-size: 27px; }
   /* ---------- start / restart ---------- */
   function begin() {
     anger = 0; maxAnger = 0; fixes = 0; counts = {}; current = -1; currentAlt = false; manual = false;
+    picked = false; betLost = false; $('bang').classList.remove('go'); paintBet();
     nobodyAt = 0; nobodySaid = 0; lastSay = 0; seenAt = 0;
     stable = RULES.map(function () { return false; }); flipAt = RULES.map(function () { return 0; });
     t0 = performance.now();
@@ -842,13 +971,15 @@ html[lang="en"] .sum b { font-size: 27px; }
       fail(n === 'NotAllowedError' || n === 'SecurityError' ? 'errDenied' : (n === 'NotFoundError' || n === 'OverconstrainedError' ? 'errNone' : (video.srcObject ? 'errModel' : 'errNone')));
     });
   });
-  $('again').addEventListener('click', function () { useRecipe(nextRecipeInScene()); begin(); });
+  $('again').addEventListener('click', function () { autoPick = true; begin(); });
   $('shutter').addEventListener('click', function () { if (mode === 'coaching' || mode === 'holding') capture(true); });
   $('recipe-chip').addEventListener('click', function () {
+    autoPick = false;
     useRecipe(nextRecipeInScene());
     if (mode !== 'idle' && mode !== 'card') begin();
   });
   $('scene-btn').addEventListener('click', function () {
+    autoPick = true;
     useRecipe(firstRecipeOf(scene === 'scenery' ? 'restaurant' : 'scenery'));
     if (mode !== 'idle' && mode !== 'card') begin();
   });
@@ -866,6 +997,7 @@ html[lang="en"] .sum b { font-size: 27px; }
     nodes = document.querySelectorAll('[data-th]');
     for (i = 0; i < nodes.length; i++) nodes[i].innerHTML = T(nodes[i].getAttribute('data-th'));
     probeClips(lang);
+    renderStakes();
     paintStatic();
     if (lastCap && mode !== 'idle') say(lastCap.key, lastCap.get, lastCap.tier, lastCap.calm, true);
     if (mode === 'card') { fillCard(); prepareCard(); }
@@ -877,7 +1009,7 @@ html[lang="en"] .sum b { font-size: 27px; }
   applyLang();
 
   /* test hook: lets a page script read the live state without touching the UI */
-  window.__bfcam = { lines: function () {
+  window.__bfcam = { bet: function () { return { text: stakeText(), lost: betLost, auto: autoPick, key: RECIPES[recipeIndex].key }; }, lines: function () {
       var out = [], seen = {};
       Object.keys(R).forEach(function (k) { var r = R[k]; if (seen[r.id]) return; seen[r.id] = 1; out.push({ id: r.id, zh: r.lines, en: r.en.lines }); });
       out.push({ id: 'moments', keys: ['nobody', 'ok', 'done'], zh: [STR.zh.nobodyLine, STR.zh.okLine, STR.zh.doneLine], en: [STR.en.nobodyLine, STR.en.okLine, STR.en.doneLine] });
